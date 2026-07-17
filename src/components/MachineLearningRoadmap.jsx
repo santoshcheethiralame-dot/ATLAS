@@ -36,11 +36,9 @@ const MachineLearningRoadmap = () => (
     accent={accent}
     roadmapType="Machine Learning"
     seo={{
-      title: 'Machine Learning Roadmap for Beginners | mldl.study',
+      title: 'Machine Learning Roadmap for Beginners | ATLAS',
       description:
         'Follow a free machine learning roadmap from Python and math to regression, classification, clustering, evaluation, feature engineering, and ensemble learning.',
-      keywords: 'machine learning roadmap, ML roadmap, learn machine learning, machine learning for beginners, AI roadmap',
-      canonical: 'https://mldl.study/machinelearning',
     }}
     next={{
       title: 'Ready to dive deeper?',

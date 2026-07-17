@@ -1,56 +1,35 @@
-import React from 'react';
-import { Github, Linkedin, Compass, BookCopy, Shield, Waypoints, Twitter } from 'lucide-react';
+import { Compass, BookCopy, FlaskConical, Waypoints } from 'lucide-react';
 import { Link } from 'react-router-dom';
-
-const SOCIALS = [
-  { icon: <Twitter className="h-[18px] w-[18px]" />, href: 'https://x.com/vedolos/', label: 'Follow on X', handle: '@vedolos', className: 'bg-[#0f1419] text-white' },
-  { icon: <Linkedin className="h-[18px] w-[18px]" />, href: 'https://www.linkedin.com/in/anshaneja5/', label: 'Connect on LinkedIn', handle: 'Ansh Aneja', className: 'bg-[#0a66c2] text-white' },
-  { icon: <Github className="h-[18px] w-[18px]" />, href: 'https://github.com/anshaneja5/mldl.study', label: 'GitHub', handle: 'Source code', className: 'bg-surface text-ink' },
-];
 
 const SECTIONS = [
   {
-    title: 'Navigation',
+    title: 'Foundations',
     icon: <Compass className="h-4 w-4" />,
     links: [
-      { text: 'AI Roadmap', href: '/ai-roadmap' },
-      { text: 'ML Roadmap', href: '/ml-roadmap' },
-      { text: 'Deep Learning Roadmap', href: '/deep-learning-roadmap' },
+      { text: 'Prerequisites', href: '/prerequisites' },
+      { text: 'Machine Learning', href: '/machinelearning' },
+      { text: 'Deep Learning', href: '/deeplearning' },
     ],
   },
   {
-    title: 'Guides',
+    title: 'Applied',
     icon: <BookCopy className="h-4 w-4" />,
     links: [
-      { text: 'GenAI Roadmap', href: '/generative-ai-roadmap' },
-      { text: 'AI Agents Roadmap', href: '/ai-agents-roadmap' },
-      { text: 'RAG Roadmap', href: '/rag-roadmap' },
+      { text: 'Generative AI', href: '/genai' },
+      { text: 'MLOps', href: '/mlops' },
+      { text: 'ML System Design', href: '/ml-system-design' },
     ],
   },
   {
-    title: 'Resources',
-    icon: <Shield className="h-4 w-4" />,
+    title: 'Deeper',
+    icon: <FlaskConical className="h-4 w-4" />,
     links: [
-      { text: 'Learn AI from Scratch', href: '/learn-ai-from-scratch' },
-      { text: 'Books & Articles', href: '/books' },
-      { text: 'Sitemap', href: '/sitemap.xml' },
+      { text: 'AI Safety', href: '/ai-safety' },
+      { text: 'Reinforcement Learning', href: '/reinforcement-learning' },
+      { text: 'Research Papers', href: '/researchpapers' },
     ],
   },
 ];
-
-const FooterLink = ({ link }) => {
-  const external = link.href.startsWith('http') || link.href.startsWith('mailto') || link.href.endsWith('.xml');
-  const cls = 'text-sm text-soft transition-colors duration-200 hover:text-ink';
-  return external ? (
-    <a href={link.href} target={link.href.endsWith('.xml') || link.href.startsWith('http') ? '_blank' : undefined} rel="noopener noreferrer" className={cls}>
-      {link.text}
-    </a>
-  ) : (
-    <Link to={link.href} className={cls}>
-      {link.text}
-    </Link>
-  );
-};
 
 const Footer = () => (
   <footer className="relative mt-auto border-t-[3px] border-ink bg-surface-soft">
@@ -62,34 +41,12 @@ const Footer = () => (
             <span className="grid h-9 w-9 place-items-center border-[3px] border-[#0a0a0a] bg-acid text-[#0a0a0a] shadow-brut-sm">
               <Waypoints className="h-5 w-5" strokeWidth={2.6} />
             </span>
-            <span className="font-display text-xl text-ink">
-              MLDL<span className="bg-hot-pink px-1 text-[#0a0a0a]">.STUDY</span>
-            </span>
+            <span className="font-display text-xl text-ink">ATLAS</span>
           </Link>
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-soft">
-            Simplifying Machine Learning &amp; Deep Learning education, plus notes on Claude Code, Cursor, agentic coding, and the latest AI tools.
+            A personal map of machine learning — curated resources and detailed notes across eight tracks,
+            from the maths up to AI safety.
           </p>
-          <div className="mt-5">
-            <p className="font-mono text-xs font-bold uppercase tracking-[0.22em] text-hot-pink">Follow Ansh</p>
-          </div>
-          <div className="mt-3 grid max-w-md gap-2.5 sm:grid-cols-2">
-            {SOCIALS.map((s, i) => (
-              <a
-                key={i}
-                href={s.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={s.label}
-                className={`flex items-center gap-2.5 border-[3px] border-[#0a0a0a] px-4 py-3 text-sm font-bold shadow-brut-sm transition-transform duration-150 hover:-translate-y-0.5 ${s.className}`}
-              >
-                {s.icon}
-                <span className="flex flex-col leading-tight">
-                  <span>{s.label}</span>
-                  <span className="text-xs font-medium">{s.handle}</span>
-                </span>
-              </a>
-            ))}
-          </div>
         </div>
 
         {/* Sections */}
@@ -102,7 +59,9 @@ const Footer = () => (
             <ul className="mt-4 space-y-2.5">
               {section.links.map((link, j) => (
                 <li key={j}>
-                  <FooterLink link={link} />
+                  <Link to={link.href} className="text-sm text-soft transition-colors duration-200 hover:text-ink">
+                    {link.text}
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -110,16 +69,20 @@ const Footer = () => (
         ))}
       </div>
 
-      <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t-2 border-ink pt-7 text-center font-mono text-sm text-faint sm:flex-row sm:text-left">
+      <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t-2 border-ink pt-7 text-center font-mono text-xs text-faint sm:flex-row sm:text-left">
+        <span>ATLAS · a personal study app</span>
+        {/* Upstream attribution — the fork is MIT licensed and the notice stays. */}
         <span>
-          © {new Date().getFullYear()} mldl.study · Built with <span className="text-hot-pink">♥</span> by Ansh Aneja
-        </span>
-        <span className="flex items-center gap-2">
-          <span>All Rights Reserved</span>
-          <span className="opacity-40">•</span>
-          <a href="https://github.com/anshaneja5/mldl.study/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-ink">
-            License
-          </a>
+          Forked from{' '}
+          <a
+            href="https://github.com/anshaneja5/mldl.study"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline transition-colors hover:text-ink"
+          >
+            mldl.study
+          </a>{' '}
+          (MIT)
         </span>
       </div>
     </div>

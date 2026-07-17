@@ -49,7 +49,7 @@ export const drawShareCard = (canvas, { headline, pct, done, total, streak, leve
   ctx.fillStyle = INK;
   ctx.font = mono(24, 700);
   ctx.textBaseline = 'middle';
-  ctx.fillText('MLDL.STUDY', 88, 85);
+  ctx.fillText('ATLAS', 88, 85);
 
   // headline (up to 2 lines)
   ctx.fillStyle = INK;
@@ -121,7 +121,7 @@ export const drawShareCard = (canvas, { headline, pct, done, total, streak, leve
 
 export const shareText = ({ headline, pct, streak }) => {
   const flames = streak > 0 ? ` 🔥 ${streak}-day streak.` : '';
-  return `${headline.replace('\n', ' ')} — ${pct}% done on mldl.study.${flames} Free AI/ML roadmaps, no signup: https://mldl.study`;
+  return `${headline.replace('\n', ' ')} — ${pct}% done.${flames}`;
 };
 
 export const xIntentUrl = (opts) =>

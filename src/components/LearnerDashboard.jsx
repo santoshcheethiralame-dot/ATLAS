@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import ReactGA from 'react-ga4';
 import { Trophy, Target, BookOpen, CheckCircle, Circle, TrendingUp, Award, Calendar, BarChart3, ArrowRight, Share2 } from 'lucide-react';
 import Navbar from './Navbar';
 import { motion } from 'framer-motion';
@@ -27,7 +26,6 @@ const fadeUp = {
 };
 
 const LearnerDashboard = () => {
-  ReactGA.send({ hitType: 'pageview', page: window.location.pathname });
   const [darkMode, baseToggleDarkMode] = useDarkMode();
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [progress, setProgress] = useState({});

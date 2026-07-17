@@ -42,8 +42,6 @@ const AISafetyRoadmap = () => (
       title: 'AI Safety & Interpretability Roadmap | ATLAS',
       description:
         'A roadmap for AI safety and mechanistic interpretability: circuits, induction heads, superposition, sparse autoencoders, probing, activation steering, RLHF/DPO/Constitutional AI, evaluations and red teaming, and model introspection and faithfulness.',
-      keywords: 'ai safety roadmap, mechanistic interpretability, alignment, sparse autoencoders, superposition, rlhf, red teaming, interpretability',
-      canonical: 'https://mldl.study/ai-safety',
     }}
     next={{
       title: 'Read the primary sources',

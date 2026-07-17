@@ -1,116 +1,59 @@
-# MLDL.Study 🌐
+# ATLAS
 
-**MLDL.Study** is a free and interactive learning platform designed to simplify Machine Learning (ML) and Deep Learning (DL) education for students and enthusiasts. Currently focused on Indian audiences, the platform features curated roadmaps, videos, articles, and other learning materials.
+A personal study map for machine learning — curated resources plus detailed, written notes across eight
+tracks, from the maths up to AI safety.
 
-## Features ✨
+Not a product, not a public site. A private tool.
 
-- **Interactive Roadmaps**: Easy-to-follow paths for ML and DL concepts
-- **Diverse Resources**: Video tutorials, articles, PDFs, and notes curated for each topic
-- **Community Growth**: Over 10000+ users
+## Tracks
 
-## Getting Started 🚀
+| Track | Route | Notes |
+|---|---|---|
+| Prerequisites | `/prerequisites` | links only |
+| Machine Learning | `/machinelearning` | 9 |
+| Deep Learning | `/deeplearning` | 8 |
+| Generative AI | `/genai` | 12 |
+| MLOps | `/mlops` | 10 |
+| AI Safety & Interpretability | `/ai-safety` | 10 |
+| ML System Design | `/ml-system-design` | 9 |
+| Reinforcement Learning | `/reinforcement-learning` | 10 |
+| Research Papers | `/researchpapers` | links only |
 
-### Prerequisites
+The notes live as markdown in [`notes/`](notes/), one file per topic, and are bundled at build time —
+each topic's modal has a **Notes** button that renders them (with KaTeX for the maths). Each track's
+`README.md` in that folder is its index.
 
-Ensure you have the following installed:
-- Node.js
-- npm or yarn
+## Structure
 
-### Installation
+```
+categorized*Content.js     the curated resource list per track (title/url/notes)
+notes/<track>/NN-*.md      the written notes, mapped 1:1 to track topics
+src/notesRegistry.js       maps a topic name → its note (add a track here)
+src/components/*Roadmap.jsx  one per track: topic graph + wiring to RoadmapView
+src/components/RoadmapView.jsx  the shared roadmap renderer
+```
 
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/anshaneja5/mldl.study.git
-   ```
+Progress, bookmarks and personal notes are stored in `localStorage` — there is no backend.
 
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
+## Run
 
-3. Start the development server:
-   ```bash
-   npm run dev
-   ```
+```bash
+npm install
+npm run dev      # http://localhost:5173
+npm run build
+```
 
-4. Open your browser and navigate to `http://localhost:5173`
+## Adding a track
 
-## Project Structure 📁
+1. Write `categorizedFooContent.js` (sections → resource arrays).
+2. Add `src/components/FooRoadmap.jsx` (topics + connections + accent), wrapping `RoadmapView`.
+3. Register the route in `src/BrutalApp.jsx` and a nav entry in `src/components/Navbar.jsx`.
+4. Drop notes in `notes/foo/` and add the track to `src/notesRegistry.js`.
 
-The content is organized into two main files:
-- `categorizedMLContent.js` - ML-related resources
-- `categorizedDLContent.js` - DL-related resources
+## Credits
 
-Both files use simple JSON-like structures that anyone can contribute to.
+Forked from [anshaneja5/mldl.study](https://github.com/anshaneja5/mldl.study) — the roadmap UI and the
+original ML/DL/GenAI resource lists come from that project. MIT licensed; see [LICENSE](LICENSE).
 
-## Contributing 🤝
-
-We welcome community contributions! Here's how you can help:
-
-### Adding New Resources
-
-1. Open the relevant file (`categorizedMLVideos.js` or `categorizedDLVideos.js`)
-2. Follow the existing structure to add your resource:
-   ```javascript
-    {
-        title: "Handling Missing Data | Part 1 | Complete Case Analysis",
-        url: "https://youtube.com/watch?v=aUnNWZorGmk",
-        articleLink:"https://www.theanalysisfactor.com/missing-data-mechanism/", //Could be any link and not just article
-        articleTitle: "Missing Data Mechanism",
-        notes: "NOTE: This article is a great resource to understand the different mechanisms of missing data."
-   },
-   ```
-3. Ensure the resource title is concise and self-explanatory
-
-### Making Changes
-
-1. Create a new branch:
-   ```bash
-   git checkout -b feature/add-resources
-   ```
-
-2. Make and commit your changes:
-   ```bash
-   git add .
-   git commit -m "Added new resources for ML roadmap"
-   ```
-
-3. Push changes and create a Pull Request:
-   ```bash
-   git push origin feature/add-resources
-   ```
-
-### Contribution Guidelines
-
-- Ensure code is well-formatted and follows project conventions
-- Validate that added resources are high-quality and freely available
-- Keep commit messages clear and concise
-- Test changes locally before submitting a PR
-
-## Future Plans 🛠️
-
-- **English Audience Expansion**: Adding content suited for global learners
-- **Python Programming Roadmap**: A comprehensive roadmap for Python and related libraries
-- **Generative AI and Other Fields**: Roadmaps for fields like GenAI, Reinforcement Learning etc.
-
-## Contact 📫
-
-Feel free to reach out if you have any questions:
-
-- **Creator**: Ansh Aneja
-- **Email**: anshanejaa@gmail.com
-- **LinkedIn**: [linkedin.com/in/anshaneja5](https://www.linkedin.com/in/anshaneja5)
-  
-## Star History
-
-<a href="https://www.star-history.com/#anshaneja5/mldl.study&Date">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=anshaneja5/mldl.study&type=Date&theme=dark" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=anshaneja5/mldl.study&type=Date" />
-   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=anshaneja5/mldl.study&type=Date" />
- </picture>
-</a>
-
----
-
-Thank you for contributing to MLDL Study! Your efforts make this platform better for learners worldwide. 🌟
+The added tracks (MLOps, AI Safety, ML System Design, Reinforcement Learning), all of the written notes,
+and the notes-rendering layer are my own.

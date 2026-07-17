@@ -33,11 +33,9 @@ const PrerequisiteRoadmap = () => (
     accent={accent}
     roadmapType="Prerequisites"
     seo={{
-      title: 'AI and ML Prerequisites Roadmap | mldl.study',
+      title: 'AI and ML Prerequisites Roadmap | ATLAS',
       description:
         'Learn the prerequisites for AI and machine learning with a free roadmap for Python, linear algebra, calculus, statistics, matrices, and core math foundations.',
-      keywords: 'AI prerequisites, machine learning prerequisites, ML math roadmap, Python for machine learning, AI roadmap',
-      canonical: 'https://mldl.study/prerequisites',
     }}
     next={{
       title: 'Foundations covered?',

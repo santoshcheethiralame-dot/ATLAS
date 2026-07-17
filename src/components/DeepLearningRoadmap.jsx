@@ -35,11 +35,9 @@ const DeepLearningRoadmap = () => (
     accent={accent}
     roadmapType="Deep Learning"
     seo={{
-      title: 'Deep Learning Roadmap for Beginners | mldl.study',
+      title: 'Deep Learning Roadmap for Beginners | ATLAS',
       description:
         'Follow a free deep learning roadmap covering neural networks, CNNs, RNNs, LSTMs, encoder-decoder models, Transformers, NLP, and curated resources.',
-      keywords: 'deep learning roadmap, neural network roadmap, learn deep learning, AI roadmap, machine learning roadmap',
-      canonical: 'https://mldl.study/deeplearning',
     }}
     next={{
       title: 'Onward to Generative AI',

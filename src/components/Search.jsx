@@ -7,7 +7,6 @@ import Footer from './Footer';
 import BrutalBackground from './BrutalBackground';
 import useDarkMode from './useDarkMode';
 import { Helmet } from 'react-helmet';
-import ReactGA from 'react-ga4';
 
 // Import all categorized content
 import categorizedMLContent from '../../categorizedMLContent';
@@ -21,7 +20,6 @@ const fadeUp = {
 };
 
 const Search = () => {
-  ReactGA.send({ hitType: 'pageview', page: window.location.pathname });
 
   const [darkMode, toggleDarkMode] = useDarkMode();
   const [searchQuery, setSearchQuery] = useState('');
@@ -152,7 +150,7 @@ const Search = () => {
   return (
     <>
       <Helmet>
-        <title>Search Resources | MLDL.Study</title>
+        <title>Search Resources | ATLAS</title>
         <meta
           name="description"
           content="Search across Machine Learning, Deep Learning, and AI learning resources. Find videos, articles, and tutorials on specific topics."

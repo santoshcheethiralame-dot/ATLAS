@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import ReactGA from 'react-ga4';
 import { Bookmark, Trash2, ExternalLink, BookOpen, Brain, Zap, Sparkles, Book, Pin } from 'lucide-react';
 import Navbar from './Navbar';
 import { motion } from 'framer-motion';
@@ -31,7 +30,6 @@ const fadeUp = {
 };
 
 const Bookmarks = () => {
-  ReactGA.send({ hitType: 'pageview', page: window.location.pathname });
   const [darkMode, baseToggleDarkMode] = useDarkMode();
   const [isTransitioning, setIsTransitioning] = useState(false);
   const { bookmarks, removeBookmark, clearAllBookmarks } = useBookmarks();
@@ -85,7 +83,7 @@ const Bookmarks = () => {
   return (
     <>
       <Helmet>
-        <title>My Bookmarks | MLDL.Study</title>
+        <title>My Bookmarks | ATLAS</title>
         <meta
           name="description"
           content="View and manage your bookmarked learning resources across ML, DL, GenAI, and Prerequisites roadmaps."

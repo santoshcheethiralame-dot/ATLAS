@@ -42,8 +42,6 @@ const MLOpsRoadmap = () => (
       title: 'MLOps & Deployment Roadmap | ATLAS',
       description:
         'A from-scratch-to-mastery MLOps roadmap: experiment tracking, data and feature management, model packaging and serving, pipelines, CI/CD, deployment strategies, monitoring, cloud platforms, and LLMOps.',
-      keywords: 'mlops roadmap, ml deployment, model serving, ci/cd for ml, llmops, ml monitoring, experiment tracking',
-      canonical: 'https://mldl.study/mlops',
     }}
     next={{
       title: 'Want the modeling foundations first?',

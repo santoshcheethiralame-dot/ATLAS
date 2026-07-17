@@ -43,8 +43,6 @@ const RLRoadmap = () => (
       title: 'Reinforcement Learning Roadmap | ATLAS',
       description:
         'A roadmap for reinforcement learning: MDPs and Bellman equations, dynamic programming, Monte Carlo and temporal difference learning, Q-learning and SARSA, DQN, policy gradients and actor-critic, PPO, exploration, and RLHF for language models.',
-      keywords: 'reinforcement learning roadmap, q-learning, policy gradients, ppo, dqn, rlhf, mdp, bellman',
-      canonical: 'https://mldl.study/reinforcement-learning',
     }}
     next={{
       title: 'Where RL meets LLMs',

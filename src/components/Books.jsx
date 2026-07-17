@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import ReactGA from 'react-ga4';
 import { Book, ExternalLink, Search, FileText } from 'lucide-react';
 import { motion } from 'framer-motion';
 import Navbar from './Navbar';
@@ -60,7 +59,6 @@ const ResourceCard = ({ item, index, ctaLabel }) => (
 );
 
 const Books = () => {
-  ReactGA.send({ hitType: 'pageview', page: window.location.pathname });
 
   const [darkMode, toggleDarkMode] = useDarkMode();
   const [searchTerm, setSearchTerm] = useState('');
@@ -90,7 +88,6 @@ const Books = () => {
         />
         <meta name="robots" content="index, follow" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <link rel="canonical" href="https://mldl.study/books" />
       </Helmet>
 
       <BrutalBackground />

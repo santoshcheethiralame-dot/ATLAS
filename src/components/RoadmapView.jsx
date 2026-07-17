@@ -1,7 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Helmet } from 'react-helmet';
 import { motion, AnimatePresence } from 'framer-motion';
-import ReactGA from 'react-ga4';
 import { useLocation } from 'react-router-dom';
 import { Search as SearchIcon, ArrowRight, Zap, Flame, Share2, Check } from 'lucide-react';
 import Navbar from './Navbar';
@@ -12,8 +11,6 @@ import BackToTopButton from './BackToTopButton';
 import ShareDialog from './ShareCard';
 import useDarkMode from './useDarkMode';
 import { useGamification, XP_PER_RESOURCE } from '../contexts/GamificationContext';
-
-const SITE_URL = 'https://mldl.study';
 
 const DEFAULT_ACCENT = { fill: 'var(--pastel-blue)', loud: '#3300ff' };
 
@@ -33,7 +30,6 @@ const RoadmapView = ({
   next,
   roadmapType,
 }) => {
-  ReactGA.send({ hitType: 'pageview', page: window.location.pathname });
 
   const a = { ...DEFAULT_ACCENT, ...(accent || {}) };
   const [darkMode, toggleDarkMode] = useDarkMode();
@@ -173,45 +169,6 @@ const RoadmapView = ({
 
   const isDimmed = (topic) => hoveredTopic && hoveredTopic.id !== topic.id && !neighbors[hoveredTopic.id]?.has(topic.id);
 
-  const structuredData = {
-    '@context': 'https://schema.org',
-    '@graph': [
-      {
-        '@type': 'BreadcrumbList',
-        '@id': `${seo.canonical}#breadcrumbs`,
-        itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
-          { '@type': 'ListItem', position: 2, name: title, item: seo.canonical },
-        ],
-      },
-      {
-        '@type': 'LearningResource',
-        '@id': `${seo.canonical}#learning-resource`,
-        name: title,
-        description: seo.description,
-        url: seo.canonical,
-        educationalLevel: 'Beginner to Intermediate',
-        learningResourceType: 'Roadmap',
-        teaches: topics.map((topic) => topic.name),
-        provider: {
-          '@type': 'Organization',
-          name: 'mldl.study',
-          url: SITE_URL,
-        },
-      },
-      {
-        '@type': 'ItemList',
-        '@id': `${seo.canonical}#topics`,
-        name: `${title} topics`,
-        itemListElement: topics.map((topic, index) => ({
-          '@type': 'ListItem',
-          position: index + 1,
-          name: topic.name,
-        })),
-      },
-    ],
-  };
-
   const shareCard = {
     headline: title.replace(/ (Roadmap)$/i, '\n$1'),
     pct: overallProgress,
@@ -340,11 +297,8 @@ const RoadmapView = ({
       <Helmet>
         <title>{seo.title}</title>
         <meta name="description" content={seo.description} />
-        {seo.keywords && <meta name="keywords" content={seo.keywords} />}
-        <meta name="robots" content="index, follow" />
+        <meta name="robots" content="noindex, nofollow" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <link rel="canonical" href={seo.canonical} />
-        <script type="application/ld+json">{JSON.stringify(structuredData)}</script>
       </Helmet>
 
       <BrutalBackground />

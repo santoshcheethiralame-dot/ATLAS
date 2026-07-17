@@ -40,8 +40,6 @@ const MLSysDesignRoadmap = () => (
       title: 'ML System Design Roadmap | ATLAS',
       description:
         'A roadmap for machine learning system design: the interview framework, problem framing, data and labelling strategy, features at scale, model selection, offline and online evaluation, serving and latency, retrieval and ranking, and real case studies.',
-      keywords: 'ml system design, machine learning system design interview, recommender systems, ranking, retrieval, mle interview',
-      canonical: 'https://mldl.study/ml-system-design',
     }}
     next={{
       title: 'How do you run it?',
