@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { Trophy, BookOpen, CheckCircle, Circle, Calendar, BarChart3, ArrowRight, Share2 } from 'lucide-react';
+import { Trophy, BookOpen, CheckCircle, Circle, Calendar, BarChart3, ArrowRight, Share2, Satellite } from 'lucide-react';
 import Navbar from './Navbar';
 import { motion } from 'framer-motion';
 import { Helmet } from 'react-helmet';
@@ -11,6 +11,7 @@ import BackToTopButton from './BackToTopButton';
 import ShareDialog from './ShareCard';
 import { useGamification, ROADMAPS } from '../contexts/GamificationContext';
 import { tone } from '../tones';
+import { buildOrbitPayload, downloadOrbitPayload } from '../orbitExport';
 
 // Animation variants — snappy fadeUp + stagger like HomePage
 const fadeUp = {
@@ -26,6 +27,7 @@ const LearnerDashboard = () => {
   const [darkMode, baseToggleDarkMode] = useDarkMode();
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
+  const [exportNote, setExportNote] = useState(null);
   /* Everything below derives from the gamification context, which reads the
      same localStorage the roadmaps write. This component used to keep its own
      roadmap list and re-count progress itself — that drifted to 4 of 11 tracks
@@ -121,9 +123,29 @@ const LearnerDashboard = () => {
             <p className="mx-auto mt-4 max-w-xl text-soft">
               Every track, and how far in you actually are.
             </p>
-            <button onClick={() => setShareOpen(true)} className="brut-btn brut-btn-yellow mt-6 px-6 py-3 text-sm">
-              <Share2 className="h-4 w-4" strokeWidth={3} /> Share my progress
-            </button>
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+              <button onClick={() => setShareOpen(true)} className="brut-btn brut-btn-yellow px-6 py-3 text-sm">
+                <Share2 className="h-4 w-4" strokeWidth={3} /> Share my progress
+              </button>
+              <button
+                onClick={() => {
+                  const payload = buildOrbitPayload();
+                  if (!payload.counts.items) {
+                    setExportNote('Nothing to send yet — Orbit schedules reviews of what you’ve finished, and nothing is ticked off.');
+                    return;
+                  }
+                  downloadOrbitPayload(payload);
+                  setExportNote(`Exported ${payload.counts.items} items across ${payload.counts.subjects} subjects. Orbit can’t read it yet — see docs/ORBIT-BRIDGE.md.`);
+                }}
+                className="brut-btn brut-btn-surface px-6 py-3 text-sm"
+                title="Export completed resources as study items for Orbit's SM-2 scheduler"
+              >
+                <Satellite className="h-4 w-4" strokeWidth={3} /> Export to Orbit
+              </button>
+            </div>
+            {exportNote && (
+              <p className="mx-auto mt-3 max-w-md font-mono text-xs text-faint">{exportNote}</p>
+            )}
           </motion.div>
 
           {/* Overall Stats */}
