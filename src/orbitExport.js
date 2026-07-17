@@ -70,10 +70,12 @@ export const buildOrbitPayload = ({ now = new Date(), tracks = ROADMAPS } = {}) 
           easeFactor: 2.5, // SM-2 default
           reviewCount: 0,
           comprehensionHistory: [],
-          // Bridge metadata — lets Orbit deep-link back into ATLAS.
-          sourceUrl: resource.url,
+          // Absolute link back to this track's page in ATLAS, so Orbit can
+          // render a working "open in ATLAS" link during review. `/dsa` etc.
+          // are real BrowserRouter routes (BrutalApp.jsx); origin resolves to
+          // localhost in dev and the deployed URL in production.
+          sourceUrl: `${window.location.origin}${track.path}`,
           sourceApp: 'atlas',
-          sourcePath: track.path,
         });
       }
     }
