@@ -1,162 +1,179 @@
 # 08 · Feature Selection & Engineering
 
-> Track: Machine Learning · Maps to the "Feature Selection & Engineering" section.
-> "Applied ML is basically feature engineering." — Andrew Ng. The algorithm is often the
-> commodity; the features are where the game is won. Two halves: **engineering** (creating good
-> features) and **selection** (keeping the ones that matter).
+> **Read top to bottom.** Here's a secret pros know: the *features* you feed a model usually matter
+> more than *which* model you pick. Andrew Ng put it bluntly — "applied machine learning is basically
+> feature engineering." This topic has two halves: **engineering** (creating good features) and
+> **selection** (keeping only the useful ones). Explained plainly.
 
 ---
 
-# PART A — Feature Engineering (creating signal)
+## 1. Why this is often the highest-impact work
 
-Transform raw data into features that expose the pattern to the model.
+A model can only find patterns in the features you give it. Give it raw, unhelpful columns and even
+the fanciest algorithm flops. Give it clever, informative features and even a simple model shines.
 
-## 1. Feature construction / transformation
-
-- **Domain-driven features** — the biggest wins come from domain knowledge. `price_per_sqft =
-  price / area`, `BMI = weight / height²`, `is_weekend` from a date. You encode understanding the
-  model can't discover from raw columns alone.
-- **Feature splitting** — break a compound column into parts: `"Braund, Mr. Owen"` → title
-  ("Mr"), which is predictive; an address → city/state/pincode; a datetime → many parts.
-- **Interaction features** — products/ratios of features when the effect is combined
-  (`rooms × location_score`). Linear models can't learn interactions unless you build them;
-  `PolynomialFeatures(interaction_only=True)` automates pairwise ones.
-- **Aggregations** — group-level stats as features (customer's `avg_purchase`, `txn_count_30d`).
-  Common in tabular/time-series problems.
-- **Binning** — continuous → categorical buckets (age → child/adult/senior) to capture
-  non-linear effects or add robustness (see topic 02).
-
-## 2. Recap of transforms from topic 02 (they *are* feature engineering)
-- **Scaling** — standardization / min-max / robust (for distance & gradient models).
-- **Encoding** — ordinal / one-hot / target/frequency encoding (categoricals → numbers).
-- **Mathematical transforms** — log / power / Box-Cox / Yeo-Johnson to fix skew & linearize.
-- **Datetime & cyclical** — extract parts; sin/cos encode cyclic features (hour, month).
-
-## 3. Text & other unstructured features (pointer)
-- **Text** → Bag-of-Words, TF-IDF, embeddings (covered in the NLP part of the DL track).
-- **Categorical high-cardinality** → target/frequency/hashing encoding or embeddings.
-
-> **Feature engineering is iterative and hypothesis-driven:** form a hunch ("time-of-day
-> matters"), build the feature, measure the lift via CV, keep or discard. EDA (topic 02) is where
-> those hunches come from.
+Analogy: cooking. The algorithm is your cooking technique, but **features are your ingredients.** No
+technique saves a dish made from spoiled ingredients — and great ingredients make even simple cooking
+delicious. Feature work is you preparing the best possible ingredients.
 
 ---
 
-# PART B — Feature Selection (keeping what matters)
+# PART A — Feature Engineering (creating good features)
 
-Fewer, better features → less overfitting, faster training, easier interpretation, and it
-fights the curse of dimensionality. Three families:
+Transforming raw data into features that make the pattern *obvious* to the model.
 
-## 4. Filter methods (model-agnostic, fast)
-Score features by statistics **independent of any model**, then keep the top ones.
-- **Variance threshold** — drop near-constant features (no information).
-- **Correlation** — drop features highly correlated *with each other* (redundant); keep those
-  correlated *with the target*.
-- **Statistical tests vs the target:** ANOVA F-test (num feature vs categorical target),
-  chi-square (categorical vs categorical), mutual information (captures non-linear dependence).
-  `SelectKBest`, `SelectPercentile`.
+## 2. Ways to create better features
 
-Pros: cheap, scalable, no overfitting to a model. Cons: ignores feature *interactions* and the
-downstream model.
+- **Domain-knowledge features (the biggest wins).** Use what you understand about the problem to build
+  features the model couldn't invent on its own:
+  - From `price` and `area` → make **`price_per_sqft`** (way more meaningful than either alone).
+  - From `weight` and `height` → make **BMI**.
+  - From a date → make **`is_weekend`**.
+  These encode human understanding directly into the data.
 
-## 5. Wrapper methods (model-driven, expensive)
-Search subsets of features, training the model to score each subset.
-- **Forward selection** — start empty, add the feature that most improves CV score, repeat.
-- **Backward elimination** — start with all, remove the least useful, repeat.
-- **Recursive Feature Elimination (RFE)** — repeatedly fit, rank by model weights/importance,
-  drop the weakest, recurse. `RFE`, `RFECV` (picks the count via CV).
+- **Feature splitting.** Break one messy column into useful pieces:
+  - A name `"Braund, Mr. Owen"` → extract the **title** `"Mr"` (which hints at age, gender, status —
+    surprisingly predictive on Titanic!).
+  - An address → split into city / state / pincode.
+  - A full datetime → split into year / month / day / hour / day-of-week.
 
-Pros: accounts for interactions and the actual model. Cons: computationally heavy (many model
-fits); risk of overfitting the selection to the data (validate honestly).
+- **Interaction features.** Sometimes two features only matter *in combination*. Example:
+  `rooms × neighbourhood_quality`. A plain linear model can't discover interactions on its own, so you
+  build them (e.g. multiply two features together). `PolynomialFeatures(interaction_only=True)` can
+  auto-create pairwise ones.
 
-## 6. Embedded methods (selection *during* training)
-The model selects features as part of fitting — best cost/quality balance.
-- **Lasso (L1)** — drives coefficients of useless features to exactly 0 (topic 03).
-- **Tree-based importance** — Random Forest / gradient boosting `feature_importances_`; use
-  `SelectFromModel` to keep those above a threshold.
-- Regularization generally acts as soft selection.
+- **Aggregation features.** Summary stats as features: a customer's **average purchase**, their
+  **number of transactions in the last 30 days**, etc. Very powerful in tabular and time-based problems.
 
-> **Rule of thumb:** start with cheap **filter** methods to prune obvious junk, then use
-> **embedded** (Lasso / tree importance) for the main selection; reserve **wrapper/RFE** for when
-> you have compute and the feature count is already moderate.
+- **Binning.** Turn a continuous number into buckets (age → child/teen/adult/senior) to capture
+  non-straight-line effects or add robustness (from topic 02).
 
-## 7. A leakage warning specific to selection
-Feature selection that *looks at the target* (filter tests, RFE, importances) must happen
-**inside** cross-validation folds, on training data only. Selecting features on the whole dataset
-before CV leaks target information and inflates scores — the same sin as fitting a scaler on all
-the data.
+## 3. Recap: the transforms from topic 02 ARE feature engineering
+Everything you learned about preparing data is feature engineering too:
+- **Scaling** (standardize / min-max / robust) for distance & gradient models.
+- **Encoding** categories (ordinal / one-hot / and for high-cardinality: frequency or target encoding).
+- **Math transforms** (log / power / Box-Cox / Yeo-Johnson) to fix skew.
+- **Datetime & cyclical** (sin/cos) encoding.
+
+## 4. Text and other special data (pointer)
+- **Text** → turned into numbers via Bag-of-Words, TF-IDF, or embeddings (covered in the NLP part of
+  the Deep Learning track).
+- **Very high-cardinality categories** (thousands of values) → target/frequency/hashing encoding, or
+  embeddings.
+
+> **Feature engineering is a loop:** have a hunch ("maybe time-of-day matters for orders") → build the
+> feature → measure whether it improves your cross-validation score → keep or toss. Your hunches come
+> from the EDA you did in topic 02.
 
 ---
 
-## 8. Minimal code
+# PART B — Feature Selection (keeping only what helps)
+
+More features isn't always better (remember the curse of dimensionality). Trimming to the useful ones
+means **less overfitting, faster training, and easier interpretation.** There are three families —
+here's each with a plain analogy.
+
+## 5. Filter methods — quick, cheap pre-screening
+**Analogy: scanning résumés by a keyword filter before any interviews.** You score each feature with a
+simple statistic — *independently of any model* — and keep the top ones.
+- **Variance threshold** — drop features that barely change (a column that's almost always the same
+  value tells you nothing).
+- **Correlation** — drop features that are highly correlated *with each other* (redundant — keep one),
+  and favour features correlated *with the target*.
+- **Statistical tests** vs the target (ANOVA, chi-square, mutual information) to rank features by how
+  related they are to the answer. Tools: `SelectKBest`, `SelectPercentile`.
+- ✅ Fast, scales to tons of features. ❌ Ignores how features *work together* and ignores your actual
+  model.
+
+## 6. Wrapper methods — thorough but expensive
+**Analogy: actually interviewing candidates in different combinations to see which team performs best.**
+You repeatedly *train the model* on different subsets of features and keep the subset that scores best.
+- **Forward selection** — start with no features, add the one that helps most, repeat.
+- **Backward elimination** — start with all features, remove the least useful, repeat.
+- **Recursive Feature Elimination (RFE)** — train, rank features by importance, drop the weakest,
+  repeat. (`RFECV` even picks the best *number* of features via cross-validation.)
+- ✅ Accounts for feature interactions and the real model. ❌ Slow (trains the model many times) and can
+  overfit the selection to your data.
+
+## 7. Embedded methods — selection built into training (the sweet spot)
+**Analogy: a hiring process that naturally weeds people out as it goes.** The model does selection *as
+part of* learning — best balance of quality and cost.
+- **Lasso (L1 regularization)** — automatically drives useless features' coefficients to exactly zero
+  (from topic 03).
+- **Tree-based importance** — Random Forests / gradient boosting rank feature importance; use
+  `SelectFromModel` to keep the important ones.
+
+> **Practical recipe:** start with cheap **filter** methods to prune obvious junk → use **embedded**
+> (Lasso or tree importance) for the main selection → only reach for expensive **wrapper/RFE** if you
+> have compute to spare and a manageable number of features.
+
+## 8. ⚠️ A leakage warning specific to selection
+Any selection that *looks at the target* (statistical tests, RFE, importances) must be done **inside
+your cross-validation folds, on training data only.** If you select features using the whole dataset
+*before* splitting, you've leaked information about the answer, and your scores will be falsely high —
+the same sin as fitting a scaler on all the data (topic 02, §12).
+
+---
+
+## 9. Code
 
 ```python
-from sklearn.feature_selection import (VarianceThreshold, SelectKBest, f_classif,
-                                       mutual_info_classif, RFECV, SelectFromModel)
-from sklearn.linear_model import LassoCV, LogisticRegression
+from sklearn.feature_selection import SelectKBest, f_classif, RFECV, SelectFromModel
+from sklearn.linear_model import LogisticRegression, LassoCV
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.pipeline import Pipeline
 
-# Filter: keep 20 best by ANOVA F-test
+# Filter: keep the 20 best features by an ANOVA F-test
 kbest = SelectKBest(score_func=f_classif, k=20)
 
-# Embedded: keep features Lasso/tree deem important
-from_lasso = SelectFromModel(LassoCV(cv=5))
-from_tree  = SelectFromModel(RandomForestClassifier(n_estimators=300, random_state=42),
-                             threshold='median')
+# Embedded: keep features a Random Forest considers important
+from_tree = SelectFromModel(RandomForestClassifier(n_estimators=300, random_state=42),
+                            threshold='median')
 
-# Wrapper: RFE with CV to choose the number of features
+# Wrapper: RFE that also chooses how many features to keep, via CV
 rfe = RFECV(estimator=LogisticRegression(max_iter=1000), cv=5, scoring='f1')
 
-# CORRECT: selection inside the pipeline → refits per CV fold (no leakage)
+# CORRECT: selection lives inside the pipeline → re-runs per CV fold → no leakage
 pipe = Pipeline([('select', from_tree),
                  ('clf', LogisticRegression(max_iter=1000))])
 ```
 
 ---
 
-## 9. Key Takeaways
+## 10. Key Takeaways
 
-- **Feature engineering is frequently the highest-leverage step** — domain features,
-  splits, interactions, aggregations, and the topic-02 transforms create the signal.
-- Do it **iteratively and hypothesis-driven**, measuring each idea's lift by CV.
-- **Feature selection** = **filter** (cheap, stats-based, ignores interactions), **wrapper**
-  (model-driven, accurate, expensive), **embedded** (Lasso / tree importance, best balance).
-- Selection is a **hierarchy**: filter to prune → embedded for the main cut → wrapper if you can
-  afford it.
-- Any selection that peeks at the target must run **inside CV folds** or it leaks.
-
----
-
-## 10. Interview Questions & Exercises
-
-**Conceptual:**
-1. Why is feature engineering often more impactful than swapping algorithms? Give an example
-   feature that would unlock a linear model.
-2. Filter vs wrapper vs embedded selection — define each with an example and its trade-off.
-3. How does Lasso perform feature selection? Why doesn't Ridge?
-4. Why can't a plain linear model capture feature interactions, and how do you fix that?
-5. Why must target-aware feature selection be done inside cross-validation folds?
-6. You have 5,000 features and 500 rows — what's your selection strategy and why?
-7. When would you bin a continuous variable, and what do you risk by doing it?
-
-**Applied / exercise:**
-- Take a dataset and engineer 3 domain features (a ratio, a datetime part, an interaction);
-  measure CV lift vs the raw feature set.
-- Compare `SelectKBest` (filter), `SelectFromModel` with a Random Forest (embedded), and `RFECV`
-  (wrapper) on the same data — compare selected-feature count, CV score, and runtime.
-- Deliberately run `SelectKBest` on the full dataset before splitting, then inside a Pipeline
-  under CV, and observe the optimistic bias from the leaky version.
-
-**Gotcha checks:**
-- "I selected the top-k features on all the data, then cross-validated." → target leakage.
-- "One-hot exploded my dimensionality." → high-cardinality; use target/frequency encoding or
-  feature selection.
-- "More features kept improving train accuracy." → mechanical; check CV and prune.
+- **Feature engineering is often the highest-impact step** — domain features, splitting, interactions,
+  aggregations, and the topic-02 transforms create the signal. Ingredients beat technique.
+- Do it as a **loop**: hunch → build → measure the CV lift → keep or toss.
+- **Feature selection** trims to what helps, via three families:
+  - **Filter** — cheap, statistics-based, ignores interactions.
+  - **Wrapper** — trains the model on subsets, accurate but slow.
+  - **Embedded** — selection built into training (Lasso, tree importance) — the best balance.
+- Recipe: **filter → embedded → (wrapper if affordable).**
+- Any target-aware selection must happen **inside CV folds**, or it leaks.
 
 ---
 
-### Where this leads next
-→ **09 · Ensemble Learning** — combine many models to beat any single one: voting, bagging /
-random forests, boosting (AdaBoost, Gradient Boosting, XGBoost), and stacking. The techniques
-that win Kaggle.
+## 11. Check Your Understanding
+
+1. Why is feature engineering often more impactful than swapping algorithms? Use the "ingredients"
+   analogy.
+2. Give three examples of engineered features (a ratio, a split, an interaction) and why each might
+   help.
+3. Filter vs wrapper vs embedded selection — explain each with its analogy and its main trade-off.
+4. How does Lasso perform feature selection? Why doesn't Ridge?
+5. Why can't a plain linear model capture feature interactions on its own, and how do you fix it?
+6. Why must target-aware feature selection be done inside cross-validation folds?
+7. You have 5,000 features but only 500 rows. What's your selection strategy, and why?
+
+**Try it hands-on:**
+- Take a dataset and engineer 3 features (a ratio, a datetime part, an interaction). Measure the
+  cross-validation lift versus using the raw features only.
+- Compare filter (`SelectKBest`), embedded (`SelectFromModel` with a Random Forest), and wrapper
+  (`RFECV`) on the same data — compare how many features each keeps, the CV score, and the runtime.
+
+---
+
+### What's next
+→ **09 · Ensemble Learning** — the grand finale: combine many models into one that beats them all
+(voting, bagging / random forests, boosting, stacking). The techniques that win Kaggle competitions.

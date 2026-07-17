@@ -1,8 +1,9 @@
 # Machine Learning — Detailed Notes
 
-Deep study notes for the ML track, one file per topic, mapped 1:1 to the app's
-`categorizedMLContent.js` sections. Each note carries: intuition → math/derivations → code →
-gotchas → interview questions & exercises.
+Beginner-friendly study notes for the ML track — written like a patient teacher, assuming zero
+prior knowledge. One file per topic, mapped 1:1 to the app's `categorizedMLContent.js` sections.
+Each note carries: plain-language intuition + analogies → the math explained in words → code →
+gotchas → "check your understanding" quiz + hands-on exercises.
 
 | # | Topic | Covers |
 |---|-------|--------|
