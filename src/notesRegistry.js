@@ -30,6 +30,9 @@ const mlopsByNumber = byNumber(
 const aisafetyByNumber = byNumber(
   import.meta.glob('../notes/ai-safety/*.md', { query: '?raw', import: 'default', eager: true }),
 );
+const sysdesignByNumber = byNumber(
+  import.meta.glob('../notes/ml-system-design/*.md', { query: '?raw', import: 'default', eager: true }),
+);
 
 // Map each roadmap topic name (exactly as defined in the roadmap component) to
 // its note's number. Adding a new track = add a block like this.
@@ -93,6 +96,17 @@ const NOTE_NUMBER_BY_TOPIC = {
     'Introspection, Confabulation & Faithfulness': '09',
     'Open Problems & Research Landscape': '10',
   },
+  'ML System Design': {
+    'The ML System Design Interview': '01',
+    'Problem Framing & Requirements': '02',
+    'Data & Labelling Strategy': '03',
+    'Feature Engineering at Scale': '04',
+    'Model Selection & Training Strategy': '05',
+    'Evaluation: Offline & Online': '06',
+    'Serving, Latency & Scale': '07',
+    'Retrieval & Ranking Systems': '08',
+    'Case Studies & Common Pitfalls': '09',
+  },
 };
 
 const NOTES_BY_TRACK = {
@@ -101,6 +115,7 @@ const NOTES_BY_TRACK = {
   'Generative AI': genaiByNumber,
   'MLOps': mlopsByNumber,
   'AI Safety': aisafetyByNumber,
+  'ML System Design': sysdesignByNumber,
 };
 
 // Returns the markdown string for a topic, or null if no note exists yet.
