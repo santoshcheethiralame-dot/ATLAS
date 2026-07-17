@@ -34,7 +34,7 @@ const ACTIVITY_LOG_MAX = 400;
 export const ROADMAPS = [
   { slug: 'dsa', label: 'DSA Patterns', short: 'DSA', path: '/dsa', storageKey: 'dsaRoadmapProgress', content: dsaContent, notes: 13, tone: 'orange', icon: '⚔️', blurb: 'Seventeen patterns. Read once, then go drill.' },
   { slug: 'foundations', label: 'Engineering Foundations', short: 'Foundations', path: '/foundations', storageKey: 'foundationsRoadmapProgress', content: foundationsContent, notes: 10, tone: 'paper', icon: '🐧', blurb: 'Linux, shell, Git, networking, SQL, debugging.' },
-  { slug: 'prerequisites', label: 'Prerequisites', short: 'Prereqs', path: '/prerequisites', storageKey: 'prerequisiteRoadmapProgress', content: prerequisiteContent, notes: 0, tone: 'paper', icon: '📐', blurb: 'The maths and Python everything else assumes.' },
+  { slug: 'prerequisites', label: 'Prerequisites', short: 'Prereqs', path: '/prerequisites', storageKey: 'prerequisiteRoadmapProgress', content: prerequisiteContent, notes: 5, tone: 'paper', icon: '📐', blurb: 'The maths and Python everything else assumes.' },
   { slug: 'machinelearning', label: 'Machine Learning', short: 'ML', path: '/machinelearning', storageKey: 'mlRoadmapProgress', content: mlContent, notes: 9, tone: 'ink', icon: '📊', blurb: 'Regression to ensembles. The foundation.' },
   { slug: 'deeplearning', label: 'Deep Learning', short: 'DL', path: '/deeplearning', storageKey: 'dlRoadmapProgress', content: dlContent, notes: 8, tone: 'orange', icon: '🧠', blurb: 'Neural nets, CNNs, RNNs, Transformers.' },
   { slug: 'genai', label: 'Generative AI', short: 'GenAI', path: '/genai', storageKey: 'genaiRoadmapProgress', content: genaiContent, notes: 12, tone: 'yellow', icon: '✨', blurb: 'LLMs, prompting, RAG, fine-tuning, agents.' },

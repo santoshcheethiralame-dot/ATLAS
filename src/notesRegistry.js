@@ -45,10 +45,20 @@ const foundationsByNumber = byNumber(
 const dsaByNumber = byNumber(
   import.meta.glob('../notes/dsa/*.md', { query: '?raw', import: 'default', eager: true }),
 );
+const prereqByNumber = byNumber(
+  import.meta.glob('../notes/prerequisites/*.md', { query: '?raw', import: 'default', eager: true }),
+);
 
 // Map each roadmap topic name (exactly as defined in the roadmap component) to
 // its note's number. Adding a new track = add a block like this.
 const NOTE_NUMBER_BY_TOPIC = {
+  'Prerequisites': {
+    'Linear Algebra': '01',
+    'Calculus': '02',
+    'Probability and Statistics': '03',
+    'Matrices': '04',
+    'Python': '05',
+  },
   'Machine Learning': {
     'Introduction to Machine Learning': '01',
     'Data Preprocessing': '02',
@@ -183,6 +193,7 @@ const NOTES_BY_TRACK = {
   'System Design': sysByNumber,
   'Engineering Foundations': foundationsByNumber,
   'DSA': dsaByNumber,
+  'Prerequisites': prereqByNumber,
 };
 
 // Returns the markdown string for a topic, or null if no note exists yet.
