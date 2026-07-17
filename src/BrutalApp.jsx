@@ -7,6 +7,8 @@ import MLOpsRoadmap from './components/MLOpsRoadmap';
 import AISafetyRoadmap from './components/AISafetyRoadmap';
 import MLSysDesignRoadmap from './components/MLSysDesignRoadmap';
 import RLRoadmap from './components/RLRoadmap';
+import SysDesignRoadmap from './components/SysDesignRoadmap';
+import FoundationsRoadmap from './components/FoundationsRoadmap';
 import ResearchPaper from './components/ResearchPaper';
 import HomePage from './components/HomePage';
 import Books from './components/Books';
@@ -33,6 +35,10 @@ const AtlasApp = () => (
       <Route path="/ml-system-design" element={<MLSysDesignRoadmap />} />
       <Route path="/reinforcement-learning" element={<RLRoadmap />} />
       <Route path="/researchpapers" element={<ResearchPaper />} />
+
+      {/* Engineering (non-ML) */}
+      <Route path="/foundations" element={<FoundationsRoadmap />} />
+      <Route path="/system-design" element={<SysDesignRoadmap />} />
 
       {/* Tools */}
       <Route path="/dashboard" element={<LearnerDashboard />} />

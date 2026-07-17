@@ -13,8 +13,10 @@ const PRIMARY = [
 ];
 
 const SECONDARY = [
+  { path: '/foundations', label: 'Foundations' },
+  { path: '/system-design', label: 'System Design' },
   { path: '/ai-safety', label: 'AI Safety' },
-  { path: '/ml-system-design', label: 'Sys Design' },
+  { path: '/ml-system-design', label: 'ML Sys Design' },
   { path: '/reinforcement-learning', label: 'RL' },
   { path: '/researchpapers', label: 'Papers' },
   { path: '/bookmarks', label: 'Bookmarks' },
