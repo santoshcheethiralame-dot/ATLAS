@@ -1,17 +1,68 @@
-import { useEffect } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { motion } from 'framer-motion';
-import { X, Bookmark, Check, ExternalLink, FileText, Pin } from 'lucide-react';
+import { X, Bookmark, Check, ExternalLink, FileText, Pin, StickyNote, ChevronDown } from 'lucide-react';
 import { useBookmarks } from '../contexts/BookmarksContext';
+import { useNotes } from '../contexts/NotesContext';
 
 const DEFAULT_ACCENT = {
   fill: 'var(--pastel-blue)',
   loud: '#3300ff',
 };
 
+// A per-resource, self-contained notes editor. Owns its open/draft state and
+// debounces writes so we don't hit localStorage on every keystroke.
+const ResourceNotes = ({ category, url, getNote, setNote }) => {
+  const saved = getNote(category, url);
+  const [open, setOpen] = useState(false);
+  const [draft, setDraft] = useState(saved);
+  const timer = useRef(null);
+
+  // Resync the draft if the underlying saved note changes (e.g. switching rows).
+  useEffect(() => {
+    setDraft(getNote(category, url));
+  }, [category, url]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const onChange = (e) => {
+    const text = e.target.value;
+    setDraft(text);
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => setNote(category, url, text), 400);
+  };
+
+  useEffect(() => () => timer.current && clearTimeout(timer.current), []);
+
+  const hasNote = Boolean(saved && saved.trim());
+
+  return (
+    <div className="mt-3">
+      <button
+        onClick={() => setOpen((v) => !v)}
+        className={`flex items-center gap-1.5 border-2 border-ink px-2 py-1 text-xs font-bold uppercase tracking-wide shadow-brut-sm ${
+          hasNote ? 'bg-cyber-yellow text-[#0a0a0a]' : 'bg-surface text-soft hover:text-ink'
+        }`}
+      >
+        <StickyNote className="h-3.5 w-3.5" />
+        {hasNote ? 'My notes •' : 'My notes'}
+        <ChevronDown className={`h-3.5 w-3.5 transition-transform duration-150 ${open ? 'rotate-180' : ''}`} />
+      </button>
+      {open && (
+        <textarea
+          value={draft}
+          onChange={onChange}
+          placeholder="Your takeaways, timestamps, code snippets…"
+          rows={4}
+          className="mt-2 w-full resize-y border-2 border-ink bg-surface p-2 text-sm text-ink outline-none placeholder:text-faint"
+        />
+      )}
+    </div>
+  );
+};
+
 const Modal = ({ topic, onClose, videoSource, existingProgress = {}, onProgressUpdate, accent, roadmapType = 'Unknown' }) => {
   const a = { ...DEFAULT_ACCENT, ...(accent || {}) };
   const topicVideos = videoSource[topic.name] || [];
   const { isBookmarked, toggleBookmark } = useBookmarks();
+  const { getNote, setNote } = useNotes();
 
   const completed = topicVideos.filter((v) => existingProgress[`${topic.name}_${v.url}`] === true).length;
   const completionPercentage = topicVideos.length > 0 ? Math.round((completed / topicVideos.length) * 100) : 0;
@@ -169,6 +220,15 @@ const Modal = ({ topic, onClose, videoSource, existingProgress = {}, onProgressU
                         <Pin className="mt-0.5 h-4 w-4 shrink-0 text-ink" />
                         <p className="text-sm text-ink">{content.notes}</p>
                       </div>
+                    )}
+
+                    {content.url && (
+                      <ResourceNotes
+                        category={topic.name}
+                        url={content.url}
+                        getNote={getNote}
+                        setNote={setNote}
+                      />
                     )}
                   </li>
                 );
