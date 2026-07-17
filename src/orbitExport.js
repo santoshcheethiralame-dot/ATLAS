@@ -41,32 +41,49 @@ const safeRead = (key) => {
   }
 };
 
+// When `includeAll`, untouched topics come over too — staggered, so they don't
+// all land "due now". This many new topics surface per day, in track order.
+const NEW_PER_DAY = 8;
+const DAY_MS = 86_400_000;
+
 /**
- * One study item per completed resource. Only completed ones: Orbit schedules
- * REVIEWS of things you've learned. Exporting the untouched backlog would
- * bury the planner in hundreds of reviews for material never seen — the exact
- * failure the ledger's "reviews before new" rule exists to prevent.
+ * Build the study-items payload for Orbit.
  *
- * `now` is injected rather than read from the clock so this is testable and
- * deterministic.
+ * Default (`includeAll` false): one item per COMPLETED resource — Orbit
+ * schedules reviews of what you've learned.
+ *
+ * `includeAll` true: the whole map. Completed resources are still due-now
+ * reviews; every topic you've NOT touched at all becomes one staggered
+ * "study this topic" item (dripped in at NEW_PER_DAY/day), so the backlog is a
+ * paced plan rather than a flood. Per-resource granularity would mean ~700
+ * items, so untouched topics come over one-per-topic instead.
+ *
+ * `now` is injected rather than read from the clock so this is testable.
  */
-export const buildOrbitPayload = ({ now = new Date(), tracks = ROADMAPS } = {}) => {
+export const buildOrbitPayload = ({ now = new Date(), tracks = ROADMAPS, includeAll = false } = {}) => {
   const stamp = now.toISOString();
   const subjects = [];
+
+  // Global across the whole export so the daily new-item load is capped overall.
+  let newIdx = 0;
+  const staggeredReview = () =>
+    new Date(now.getTime() + Math.floor(newIdx++ / NEW_PER_DAY) * DAY_MS).toISOString();
 
   for (const track of tracks) {
     const progress = safeRead(track.storageKey);
     const items = [];
 
     for (const [topicName, resources] of Object.entries(track.content)) {
+      let anyDone = false;
       for (const resource of resources) {
         if (progress[`${topicName}_${resource.url}`] !== true) continue;
+        anyDone = true;
         items.push({
           // Orbit StudyTopic fields (types.ts). Left unscheduled on purpose:
           // its brain owns easeFactor/nextReview once the first review lands.
           name: `${topicName} · ${resource.title}`,
           lastStudied: stamp,
-          nextReview: stamp, // due immediately; Orbit re-schedules on first grade
+          nextReview: stamp, // completed → due for review now
           easeFactor: 2.5, // SM-2 default
           reviewCount: 0,
           comprehensionHistory: [],
@@ -74,6 +91,20 @@ export const buildOrbitPayload = ({ now = new Date(), tracks = ROADMAPS } = {}) 
           // render a working "open in ATLAS" link during review. `/dsa` etc.
           // are real BrowserRouter routes (BrutalApp.jsx); origin resolves to
           // localhost in dev and the deployed URL in production.
+          sourceUrl: `${window.location.origin}${track.path}`,
+          sourceApp: 'atlas',
+        });
+      }
+
+      // Whole-topic "to study" item for a topic you've not touched at all.
+      if (includeAll && !anyDone) {
+        items.push({
+          name: topicName,
+          lastStudied: stamp,
+          nextReview: staggeredReview(), // never studied → dripped into the plan
+          easeFactor: 2.5,
+          reviewCount: 0,
+          comprehensionHistory: [],
           sourceUrl: `${window.location.origin}${track.path}`,
           sourceApp: 'atlas',
         });

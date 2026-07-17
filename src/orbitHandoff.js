@@ -47,7 +47,9 @@ export function handleOrbitHandoff() {
   }
 
   try {
-    const payload = buildOrbitPayload();
+    // scope=all pulls the whole map (staggered); default is completed only.
+    const includeAll = params.get('scope') === 'all';
+    const payload = buildOrbitPayload({ includeAll });
     opener.postMessage(payload, target);
     render(
       `<div><div style="font-size:36px;margin-bottom:12px">✅</div>
