@@ -36,6 +36,12 @@ const sysdesignByNumber = byNumber(
 const rlByNumber = byNumber(
   import.meta.glob('../notes/reinforcement-learning/*.md', { query: '?raw', import: 'default', eager: true }),
 );
+const sysByNumber = byNumber(
+  import.meta.glob('../notes/system-design/*.md', { query: '?raw', import: 'default', eager: true }),
+);
+const foundationsByNumber = byNumber(
+  import.meta.glob('../notes/foundations/*.md', { query: '?raw', import: 'default', eager: true }),
+);
 
 // Map each roadmap topic name (exactly as defined in the roadmap component) to
 // its note's number. Adding a new track = add a block like this.
@@ -122,6 +128,30 @@ const NOTE_NUMBER_BY_TOPIC = {
     'Exploration & the Challenges of RL': '09',
     'RL for LLMs (RLHF & Beyond)': '10',
   },
+  'System Design': {
+    'The System Design Interview': '01',
+    'Scaling Fundamentals': '02',
+    'Caching': '03',
+    'Databases & Storage': '04',
+    'Messaging & Async': '05',
+    'Consistency, CAP & Consensus': '06',
+    'Replication & Sharding': '07',
+    'Resilience & Failure': '08',
+    'Observability & Operations': '09',
+    'Case Studies': '10',
+  },
+  'Engineering Foundations': {
+    'Linux Fundamentals': '01',
+    'The Shell & Text Processing': '02',
+    'Processes, Signals & Resources': '03',
+    'Git Fundamentals': '04',
+    'Git Internals & Recovery': '05',
+    'Networking Layers': '06',
+    'HTTP, DNS & TLS': '07',
+    'SQL Fundamentals': '08',
+    'SQL Performance & Data Modelling': '09',
+    'Debugging & Observability': '10',
+  },
 };
 
 const NOTES_BY_TRACK = {
@@ -132,6 +162,8 @@ const NOTES_BY_TRACK = {
   'AI Safety': aisafetyByNumber,
   'ML System Design': sysdesignByNumber,
   'Reinforcement Learning': rlByNumber,
+  'System Design': sysByNumber,
+  'Engineering Foundations': foundationsByNumber,
 };
 
 // Returns the markdown string for a topic, or null if no note exists yet.
