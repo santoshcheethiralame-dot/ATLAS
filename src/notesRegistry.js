@@ -27,6 +27,9 @@ const genaiByNumber = byNumber(
 const mlopsByNumber = byNumber(
   import.meta.glob('../notes/mlops/*.md', { query: '?raw', import: 'default', eager: true }),
 );
+const aisafetyByNumber = byNumber(
+  import.meta.glob('../notes/ai-safety/*.md', { query: '?raw', import: 'default', eager: true }),
+);
 
 // Map each roadmap topic name (exactly as defined in the roadmap component) to
 // its note's number. Adding a new track = add a block like this.
@@ -78,6 +81,18 @@ const NOTE_NUMBER_BY_TOPIC = {
     'Cloud ML Platforms': '09',
     'LLMOps': '10',
   },
+  'AI Safety': {
+    'Introduction to AI Safety & Alignment': '01',
+    'Mechanistic Interpretability Foundations': '02',
+    'Circuits & Attention Analysis': '03',
+    'Superposition & Sparse Autoencoders': '04',
+    'Probing & Representation Engineering': '05',
+    'Model Editing & Activation Steering': '06',
+    'Alignment Techniques': '07',
+    'Evaluations, Red Teaming & Dangerous Capabilities': '08',
+    'Introspection, Confabulation & Faithfulness': '09',
+    'Open Problems & Research Landscape': '10',
+  },
 };
 
 const NOTES_BY_TRACK = {
@@ -85,6 +100,7 @@ const NOTES_BY_TRACK = {
   'Deep Learning': dlByNumber,
   'Generative AI': genaiByNumber,
   'MLOps': mlopsByNumber,
+  'AI Safety': aisafetyByNumber,
 };
 
 // Returns the markdown string for a topic, or null if no note exists yet.
