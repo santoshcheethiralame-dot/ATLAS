@@ -4,18 +4,23 @@
 // them as raw strings at build time via import.meta.glob, so no runtime fetch is
 // needed and it works on a static deploy.
 
-// Eagerly import every ML note as a raw string, keyed by its 2-digit prefix.
-const mlRaw = import.meta.glob('../notes/machine-learning/*.md', {
-  query: '?raw',
-  import: 'default',
-  eager: true,
-});
-
-const mlByNumber = {};
-for (const [path, content] of Object.entries(mlRaw)) {
-  const match = path.match(/\/(\d{2})-/); // README.md has no NN- prefix → skipped
-  if (match) mlByNumber[match[1]] = content;
+// Import every note (per track) as a raw string, keyed by its 2-digit prefix.
+// README.md has no NN- prefix, so it is naturally skipped.
+function byNumber(globResult) {
+  const map = {};
+  for (const [path, content] of Object.entries(globResult)) {
+    const match = path.match(/\/(\d{2})-/);
+    if (match) map[match[1]] = content;
+  }
+  return map;
 }
+
+const mlByNumber = byNumber(
+  import.meta.glob('../notes/machine-learning/*.md', { query: '?raw', import: 'default', eager: true }),
+);
+const dlByNumber = byNumber(
+  import.meta.glob('../notes/deep-learning/*.md', { query: '?raw', import: 'default', eager: true }),
+);
 
 // Map each roadmap topic name (exactly as defined in the roadmap component) to
 // its note's number. Adding a new track = add a block like this.
@@ -31,10 +36,21 @@ const NOTE_NUMBER_BY_TOPIC = {
     'Feature Selection & Engineering': '08',
     'Ensemble Learning': '09',
   },
+  'Deep Learning': {
+    'Introduction to Deep Learning': '01',
+    'Artificial Neural Networks (ANNs)': '02',
+    'Convolutional Neural Networks (CNNs)': '03',
+    'Recurrent Neural Networks (RNNs)': '04',
+    'LSTMs and GRUs': '05',
+    'Encoder-Decoder Architecture': '06',
+    'Transformers': '07',
+    'Natural Language Processing': '08',
+  },
 };
 
 const NOTES_BY_TRACK = {
   'Machine Learning': mlByNumber,
+  'Deep Learning': dlByNumber,
 };
 
 // Returns the markdown string for a topic, or null if no note exists yet.
