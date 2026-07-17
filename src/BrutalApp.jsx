@@ -5,6 +5,7 @@ import PrerequisiteRoadmap from './components/PrerequisiteRoadmap';
 import GenerativeAIRoadmap from './components/GenerativeAIRoadmap';
 import ResearchPaper from './components/ResearchPaper';
 import MLOpsRoadmap from './components/MLOpsRoadmap';
+import AISafetyRoadmap from './components/AISafetyRoadmap';
 import Error404 from './components/Error404';
 import HomePage from './components/HomePage';
 import Books from './components/Books';
@@ -45,6 +46,7 @@ const BrutalApp = () => (
       <Route path="/researchpapers" element={<ResearchPaper />} />
       <Route path="/genai" element={<GenerativeAIRoadmap />} />
       <Route path="/mlops" element={<MLOpsRoadmap />} />
+      <Route path="/ai-safety" element={<AISafetyRoadmap />} />
       <Route path="/books" element={<Books />} />
       <Route path="/journey" element={<Journey />} />
       <Route path="/questionbank" element={<QuestionBank />} />
