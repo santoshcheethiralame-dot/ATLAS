@@ -33,6 +33,9 @@ const aisafetyByNumber = byNumber(
 const sysdesignByNumber = byNumber(
   import.meta.glob('../notes/ml-system-design/*.md', { query: '?raw', import: 'default', eager: true }),
 );
+const rlByNumber = byNumber(
+  import.meta.glob('../notes/reinforcement-learning/*.md', { query: '?raw', import: 'default', eager: true }),
+);
 
 // Map each roadmap topic name (exactly as defined in the roadmap component) to
 // its note's number. Adding a new track = add a block like this.
@@ -107,6 +110,18 @@ const NOTE_NUMBER_BY_TOPIC = {
     'Retrieval & Ranking Systems': '08',
     'Case Studies & Common Pitfalls': '09',
   },
+  'Reinforcement Learning': {
+    'Introduction to Reinforcement Learning': '01',
+    'Markov Decision Processes & Bellman Equations': '02',
+    'Dynamic Programming & Model-Based RL': '03',
+    'Monte Carlo & Temporal Difference Learning': '04',
+    'Q-Learning & SARSA': '05',
+    'Deep Q-Networks (DQN)': '06',
+    'Policy Gradients & Actor-Critic': '07',
+    'PPO & Modern Methods': '08',
+    'Exploration & the Challenges of RL': '09',
+    'RL for LLMs (RLHF & Beyond)': '10',
+  },
 };
 
 const NOTES_BY_TRACK = {
@@ -116,6 +131,7 @@ const NOTES_BY_TRACK = {
   'MLOps': mlopsByNumber,
   'AI Safety': aisafetyByNumber,
   'ML System Design': sysdesignByNumber,
+  'Reinforcement Learning': rlByNumber,
 };
 
 // Returns the markdown string for a topic, or null if no note exists yet.
