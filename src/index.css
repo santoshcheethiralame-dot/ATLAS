@@ -499,3 +499,70 @@
   .legacy-root .perspective { perspective: 1200px; }
   .legacy-root .preserve-3d { transform-style: preserve-3d; }
 }
+
+/* ============================================================
+   Note reader — readable typography for rendered markdown notes
+   (topic detail notes opened from the resource modal).
+   ============================================================ */
+.note-prose {
+  color: var(--ink);
+  font-family: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  line-height: 1.65;
+  font-size: 15px;
+}
+.note-prose h1 {
+  font-family: "Archivo Black", sans-serif;
+  font-size: 1.7rem;
+  line-height: 1.15;
+  margin: 0 0 0.75rem;
+  text-transform: uppercase;
+}
+.note-prose h2 {
+  font-family: "Archivo Black", sans-serif;
+  font-size: 1.25rem;
+  margin: 2rem 0 0.6rem;
+  padding-bottom: 0.3rem;
+  border-bottom: 3px solid var(--ink);
+}
+.note-prose h3 { font-weight: 700; font-size: 1.05rem; margin: 1.4rem 0 0.4rem; }
+.note-prose p { margin: 0.7rem 0; }
+.note-prose ul, .note-prose ol { margin: 0.7rem 0; padding-left: 1.4rem; }
+.note-prose li { margin: 0.3rem 0; }
+.note-prose li::marker { color: var(--electric); font-weight: 700; }
+.note-prose a { color: var(--electric); text-decoration: underline; text-underline-offset: 2px; font-weight: 600; }
+.note-prose strong { font-weight: 700; }
+.note-prose code {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.85em;
+  background: var(--surface-soft);
+  border: 1px solid var(--ink);
+  padding: 0.05rem 0.3rem;
+}
+.note-prose pre {
+  background: var(--ink);
+  color: #f5f5f5;
+  border: 3px solid var(--ink);
+  padding: 0.9rem 1rem;
+  overflow-x: auto;
+  margin: 0.9rem 0;
+}
+.note-prose pre code { background: none; border: none; color: inherit; padding: 0; font-size: 0.82rem; }
+.note-prose blockquote {
+  border-left: 5px solid var(--hot-pink);
+  background: var(--surface-soft);
+  margin: 1rem 0;
+  padding: 0.5rem 0.9rem;
+}
+.note-prose blockquote p { margin: 0.35rem 0; }
+.note-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0;
+  font-size: 0.9em;
+  display: block;
+  overflow-x: auto;
+}
+.note-prose th, .note-prose td { border: 2px solid var(--ink); padding: 0.4rem 0.6rem; text-align: left; }
+.note-prose th { background: var(--acid); color: var(--ink); font-weight: 700; }
+.note-prose hr { border: none; border-top: 3px solid var(--ink); margin: 1.6rem 0; }
+.note-prose .katex-display { overflow-x: auto; overflow-y: hidden; padding: 0.4rem 0; }

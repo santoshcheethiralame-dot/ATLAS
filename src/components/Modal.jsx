@@ -1,8 +1,10 @@
 import { useEffect, useState, useRef } from 'react';
-import { motion } from 'framer-motion';
-import { X, Bookmark, Check, ExternalLink, FileText, Pin, StickyNote, ChevronDown } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { X, Bookmark, Check, ExternalLink, FileText, Pin, StickyNote, ChevronDown, BookOpen } from 'lucide-react';
 import { useBookmarks } from '../contexts/BookmarksContext';
 import { useNotes } from '../contexts/NotesContext';
+import { getTopicNote } from '../notesRegistry';
+import NoteModal from './NoteModal';
 
 const DEFAULT_ACCENT = {
   fill: 'var(--pastel-blue)',
@@ -63,6 +65,8 @@ const Modal = ({ topic, onClose, videoSource, existingProgress = {}, onProgressU
   const topicVideos = videoSource[topic.name] || [];
   const { isBookmarked, toggleBookmark } = useBookmarks();
   const { getNote, setNote } = useNotes();
+  const [showNote, setShowNote] = useState(false);
+  const topicNote = getTopicNote(roadmapType, topic.name); // detailed markdown, or null
 
   const completed = topicVideos.filter((v) => existingProgress[`${topic.name}_${v.url}`] === true).length;
   const completionPercentage = topicVideos.length > 0 ? Math.round((completed / topicVideos.length) * 100) : 0;
@@ -121,7 +125,18 @@ const Modal = ({ topic, onClose, videoSource, existingProgress = {}, onProgressU
           className="shrink-0 border-b-[3px] border-ink px-6 pb-5 pt-5"
           style={{ background: a.fill }}
         >
-          <h2 className="font-display text-2xl leading-tight text-ink">{topic.name}</h2>
+          <div className="flex items-start justify-between gap-3">
+            <h2 className="font-display text-2xl leading-tight text-ink">{topic.name}</h2>
+            {topicNote && (
+              <button
+                onClick={() => setShowNote(true)}
+                className="brut-btn shrink-0 gap-1.5 px-3 py-2 text-xs"
+                title="Read the detailed notes for this topic"
+              >
+                <BookOpen size={14} strokeWidth={3} /> Notes
+              </button>
+            )}
+          </div>
         </div>
 
         {/* Progress */}
@@ -246,6 +261,12 @@ const Modal = ({ topic, onClose, videoSource, existingProgress = {}, onProgressU
           </button>
         </div>
       </motion.div>
+
+      <AnimatePresence>
+        {showNote && topicNote && (
+          <NoteModal title={topic.name} markdown={topicNote} onClose={() => setShowNote(false)} />
+        )}
+      </AnimatePresence>
     </motion.div>
   );
 };
