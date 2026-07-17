@@ -1,7 +1,10 @@
 # ATLAS ⇄ Orbit bridge
 
-**Status:** ATLAS export side is built. **Orbit import side is NOT built** — see
-the blocker below before doing anything with the exported file.
+**Status:** ATLAS export ✅ · Orbit import ✅ (`orbitv2`, branch
+`feat/study-items-import`) · CRUX export ❌ not built.
+
+The loop works end to end: tick resources off in ATLAS → Dashboard → **Export to
+Orbit** → Orbit → Settings → Data → **Import study items**.
 
 ## Why
 
@@ -117,25 +120,38 @@ you've learned*. Exporting the untouched backlog would bury the planner in
 hundreds of reviews for material never seen — exactly the failure the ledger's
 "reviews before new" rule exists to prevent.
 
-## What Orbit needs (not built)
+## Orbit's side (built)
 
-A **new, additive** importer — `importStudyItems(file)` — that:
+`orbitv2/utils/studyItems.ts` — `importStudyItems(file)`, surfaced at
+**Settings → Data → Import study items**, deliberately separate from "Import
+backup" so the two can't be confused.
 
-1. Validates `kind === 'study-items/v1'`. Rejects anything else.
-2. **Never calls `.clear()` on any table.** This is the whole point.
-3. Upserts subjects by `code` (`db.subjects.where('code').equals(…)`), creating
-   only if absent, so re-importing doesn't duplicate.
-4. Upserts topics with `bulkPut` keyed on `(subjectId, name)`. ⭐ **On an
-   existing topic, keep Orbit's `easeFactor` / `reviewCount` /
-   `comprehensionHistory`** — Orbit's scheduling state is the source of truth
-   and must survive a re-import. Only add genuinely new items.
-5. Reports what it did: *"3 subjects, 12 new items, 35 already known."*
+1. Validates `kind === 'study-items/v1'`; refuses anything else, and names the
+   likely mistake ("that looks like an Orbit backup; use Import backup instead").
+2. **Never calls `.clear()` on any table.**
+3. Upserts subjects by `code`, so re-importing updates instead of duplicating.
+   Refreshes the deep-link resource; leaves difficulty/grades/colour alone —
+   those belong to the user, not the exporter.
+4. On a topic it already knows: ⭐ **keeps Orbit's `easeFactor` / `reviewCount` /
+   `nextReview` / `comprehensionHistory` and ignores the incoming values.**
+   They know what was studied; Orbit knows when it's next due.
+5. Reports what happened: *"atlas: 2 new items · 35 already scheduled"*.
 
-Suggested placement: Settings → Data, as a distinct control from "Import
-backup", worded so the two can't be confused.
+⭐ **Point 4 is the reason this isn't the backup importer, and it holds even on
+an empty database.** These files get re-imported every time more material is
+finished. A clear-then-write would reset every ease factor on each sync, so no
+topic could ever build up a schedule — the feature would break its own core
+loop, data or no data.
 
-**Do it on a branch, and export an Orbit backup first.** `orbitv2` is under git
-but the IndexedDB data is not.
+### Verified
+
+- re-import of an identical file → 0 duplicates, 0 items added, all kept
+- a topic reviewed to `easeFactor 1.7 / reviewCount 3 / nextReview Aug 20`
+  **survived** re-import unchanged
+- an Orbit backup fed to the study importer → refused
+- a study-items file fed to the backup importer → refused before the
+  transaction opens (it has no `version`/`data` key)
+- `logs` / `projects` untouched by an import
 
 ## What CRUX needs (not built)
 
