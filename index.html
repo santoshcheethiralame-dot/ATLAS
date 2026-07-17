@@ -4,38 +4,39 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0d0d0d" />
-    <title>ATLAS — Personal ML Study Roadmaps</title>
+    <meta name="theme-color" content="#0a0a0a" />
+    <title>ATLAS — Personal Study Map</title>
     <meta
       name="description"
-      content="A personal map of machine learning: curated resources and detailed notes across eight tracks, from the maths up to AI safety."
+      content="A personal study map: curated resources and detailed notes across eleven tracks, from DSA and Linux up to AI safety."
     />
     <!-- Personal app — not for indexing. -->
     <meta name="robots" content="noindex, nofollow" />
 
-    <!-- Typeface: Archivo Black (display) · Space Grotesk (body) · JetBrains Mono (numerics) -->
+    <!-- Orbit 4.0 type system: Archivo (display) · Inter (body) · JetBrains Mono (labels) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="preload"
       as="style"
-      href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
     />
     <link
-      href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
 
-    <!-- Apply the theme before first paint to avoid a flash of the wrong color -->
+    <!-- Apply the theme before first paint to avoid a flash of the wrong colour.
+         Dark is the default (Orbit's canvas is ink) — an explicit saved
+         preference is the only thing that opts into light. -->
     <script>
       (function () {
         try {
           var saved = localStorage.getItem('darkMode');
-          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-          var isDark = saved !== null ? saved === 'true' : prefersDark;
+          var isDark = saved === null ? true : saved === 'true';
           var el = document.documentElement;
           el.classList.toggle('dark', isDark);
-          el.style.backgroundColor = isDark ? '#0d0d0d' : '#fff4e0';
+          el.style.backgroundColor = isDark ? '#0a0a0a' : '#f7f5ef';
         } catch (e) {}
       })();
     </script>

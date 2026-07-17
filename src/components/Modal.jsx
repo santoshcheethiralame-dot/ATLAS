@@ -7,7 +7,7 @@ import { getTopicNote } from '../notesRegistry';
 import NoteModal from './NoteModal';
 
 const DEFAULT_ACCENT = {
-  fill: 'var(--pastel-blue)',
+  fill: 'var(--fill-ink)',
   loud: '#3300ff',
 };
 
@@ -40,7 +40,7 @@ const ResourceNotes = ({ category, url, getNote, setNote }) => {
       <button
         onClick={() => setOpen((v) => !v)}
         className={`flex items-center gap-1.5 border-2 border-ink px-2 py-1 text-xs font-bold uppercase tracking-wide shadow-brut-sm ${
-          hasNote ? 'bg-cyber-yellow text-[#0a0a0a]' : 'bg-surface text-soft hover:text-ink'
+          hasNote ? 'bg-yellow-400 text-[#0a0a0a]' : 'bg-surface text-soft hover:text-ink'
         }`}
       >
         <StickyNote className="h-3.5 w-3.5" />
@@ -115,7 +115,7 @@ const Modal = ({ topic, onClose, videoSource, existingProgress = {}, onProgressU
         {/* Title bar */}
         <div className="brut-titlebar shrink-0">
           <span className="truncate">{roadmapType.toLowerCase().replace(/\s+/g, '_')}/{'{topic}'}</span>
-          <button onClick={onClose} aria-label="Close" className="shrink-0 hover:text-hot-pink">
+          <button onClick={onClose} aria-label="Close" className="shrink-0 hover:text-orange-500">
             <X size={16} />
           </button>
         </div>
@@ -148,7 +148,7 @@ const Modal = ({ topic, onClose, videoSource, existingProgress = {}, onProgressU
               </span>
               <button
                 onClick={markAllAsComplete}
-                className={`brut-btn px-3 py-1.5 text-xs ${isFullyCompleted ? 'brut-btn-pink' : ''}`}
+                className={`brut-btn px-3 py-1.5 text-xs ${isFullyCompleted ? 'brut-btn-yellow' : ''}`}
               >
                 {isFullyCompleted ? 'Mark all incomplete' : 'Mark all complete'}
               </button>
@@ -170,7 +170,7 @@ const Modal = ({ topic, onClose, videoSource, existingProgress = {}, onProgressU
                   <li
                     key={i}
                     className={`border-2 border-ink p-4 transition-transform duration-100 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-brut-sm ${
-                      done ? 'bg-pastel-mint' : 'bg-surface'
+                      done ? 'bg-fill-paper' : 'bg-surface'
                     }`}
                   >
                     {content.url && (
@@ -201,7 +201,7 @@ const Modal = ({ topic, onClose, videoSource, existingProgress = {}, onProgressU
                             }
                             title={marked ? 'Remove bookmark' : 'Add bookmark'}
                             className={`grid h-9 w-9 place-items-center border-2 border-ink transition-colors duration-100 ${
-                              marked ? 'bg-cyber-yellow text-[#0a0a0a]' : 'bg-surface text-soft hover:text-ink'
+                              marked ? 'bg-yellow-400 text-[#0a0a0a]' : 'bg-surface text-soft hover:text-ink'
                             }`}
                           >
                             <Bookmark className={`h-4 w-4 ${marked ? 'fill-current' : ''}`} />
@@ -209,7 +209,7 @@ const Modal = ({ topic, onClose, videoSource, existingProgress = {}, onProgressU
                           <button
                             onClick={() => saveProgress(content.url)}
                             className={`flex h-9 items-center gap-1.5 border-2 border-ink px-3 text-sm font-bold uppercase transition-colors duration-100 ${
-                              done ? 'bg-acid text-[#0a0a0a]' : 'bg-surface text-ink hover:bg-acid hover:text-[#0a0a0a]'
+                              done ? 'bg-orange-500 text-[#0a0a0a]' : 'bg-surface text-ink hover:bg-orange-500 hover:text-[#0a0a0a]'
                             }`}
                           >
                             {done ? <Check className="h-4 w-4" strokeWidth={3} /> : null}
@@ -224,14 +224,14 @@ const Modal = ({ topic, onClose, videoSource, existingProgress = {}, onProgressU
                         href={content.articleLink}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-ink underline decoration-2 hover:text-hot-pink"
+                        className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-ink underline decoration-2 hover:text-orange-500"
                       >
                         <FileText className="h-4 w-4" /> {content.articleTitle}
                       </a>
                     )}
 
                     {content.notes && (
-                      <div className="mt-3 flex items-start gap-2 border-2 border-ink bg-pastel-pink p-3">
+                      <div className="mt-3 flex items-start gap-2 border-2 border-ink bg-fill-orange p-3">
                         <Pin className="mt-0.5 h-4 w-4 shrink-0 text-ink" />
                         <p className="text-sm text-ink">{content.notes}</p>
                       </div>

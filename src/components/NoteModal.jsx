@@ -36,7 +36,7 @@ const NoteModal = ({ title, markdown, onClose }) => {
           <span className="flex items-center gap-2 truncate">
             <BookOpen size={15} /> notes/{title.toLowerCase().replace(/\s+/g, '-')}
           </span>
-          <button onClick={onClose} aria-label="Close notes" className="shrink-0 hover:text-hot-pink">
+          <button onClick={onClose} aria-label="Close notes" className="shrink-0 hover:text-orange-500">
             <X size={16} />
           </button>
         </div>

@@ -27,8 +27,8 @@ const connections = [
 ];
 
 const accent = {
-  fill: 'var(--pastel-pink)',
-  loud: '#e0006c',
+  fill: 'var(--fill-orange)',
+  loud: '#ff5a1f',
 };
 
 const DSARoadmap = () => (

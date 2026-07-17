@@ -17,17 +17,17 @@ const Error404 = () => {
 
         <main className="flex flex-grow flex-col items-center justify-center px-4 pb-20 pt-10 text-center sm:pt-14">
           <div className="relative">
-            <h1 className="font-display text-[7rem] uppercase leading-none tracking-tight text-ink [text-shadow:6px_6px_0_var(--hot-pink)] sm:text-[11rem] sm:[text-shadow:9px_9px_0_var(--hot-pink)]">
+            <h1 className="font-display text-[7rem] uppercase leading-none tracking-tight text-ink [text-shadow:6px_6px_0_var(--orange)] sm:text-[11rem] sm:[text-shadow:9px_9px_0_var(--orange)]">
               404
             </h1>
             <div
-              className="brut-sticker absolute -right-8 -top-4 h-20 w-20 bg-cyber-yellow text-[10px] text-[#0a0a0a] sm:-right-14 sm:-top-6 sm:h-24 sm:w-24 sm:text-xs"
+              className="brut-sticker absolute -right-8 -top-4 h-20 w-20 bg-yellow-400 text-[10px] text-[#0a0a0a] sm:-right-14 sm:-top-6 sm:h-24 sm:w-24 sm:text-xs"
               aria-hidden="true"
             >
               Page Not Found
             </div>
           </div>
-          <h2 className="mt-6 inline-block rotate-[-1deg] bg-electric px-3 py-1 font-display text-2xl uppercase text-white shadow-brut sm:text-3xl">
+          <h2 className="mt-6 inline-block rotate-[-1deg] bg-orange-400 px-3 py-1 font-display text-2xl uppercase text-white shadow-brut sm:text-3xl">
             Oops! Page Not Found
           </h2>
           <p className="mt-6 max-w-md text-soft">

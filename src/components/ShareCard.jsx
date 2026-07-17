@@ -9,22 +9,22 @@ import { X, Download, Share2 } from 'lucide-react';
 
 const W = 1200;
 const H = 630;
-const CREAM = '#fff4e0';
+/* Canvas can't read CSS vars — these mirror the Orbit tokens in index.css. */
+const PAPER = '#f7f5ef';
 const INK = '#0a0a0a';
-const ACID = '#c6ff00';
-const PINK = '#ff2e88';
-const YELLOW = '#ffd400';
+const ORANGE = '#ff5a1f';
+const YELLOW = '#ffd60a';
 
 export const drawShareCard = (canvas, { headline, pct, done, total, streak, levelName }) => {
   const ctx = canvas.getContext('2d');
   canvas.width = W;
   canvas.height = H;
 
-  const display = (size) => `${size}px "Archivo Black", "Arial Black", sans-serif`;
+  const display = (size) => `${size}px "Archivo", "Arial Black", sans-serif`;
   const mono = (size, weight = 600) => `${weight} ${size}px "JetBrains Mono", monospace`;
 
   // canvas + frame
-  ctx.fillStyle = CREAM;
+  ctx.fillStyle = PAPER;
   ctx.fillRect(0, 0, W, H);
   ctx.strokeStyle = INK;
   ctx.lineWidth = 14;
@@ -41,7 +41,7 @@ export const drawShareCard = (canvas, { headline, pct, done, total, streak, leve
   }
 
   // brand chip
-  ctx.fillStyle = ACID;
+  ctx.fillStyle = ORANGE;
   ctx.fillRect(56, 56, 264, 54);
   ctx.strokeStyle = INK;
   ctx.lineWidth = 5;
@@ -67,7 +67,7 @@ export const drawShareCard = (canvas, { headline, pct, done, total, streak, leve
   ctx.lineWidth = 6;
   ctx.strokeRect(56, barY, barW, 64);
   const fillW = Math.max(0, Math.min(barW - 12, (barW - 12) * (pct / 100)));
-  ctx.fillStyle = ACID;
+  ctx.fillStyle = ORANGE;
   ctx.fillRect(62, barY + 6, fillW, 52);
   if (pct > 0 && pct < 100) {
     ctx.fillStyle = INK;
@@ -82,7 +82,7 @@ export const drawShareCard = (canvas, { headline, pct, done, total, streak, leve
   const chips = [
     { text: `${done}/${total} RESOURCES`, fill: '#ffffff' },
     streak > 0 ? { text: `🔥 ${streak}-DAY STREAK`, fill: YELLOW } : null,
-    { text: `LVL: ${levelName.toUpperCase()}`, fill: PINK, ink: '#ffffff' },
+    { text: `LVL: ${levelName.toUpperCase()}`, fill: ORANGE },
   ].filter(Boolean);
   let cx = 56;
   const cy = 520;
@@ -104,14 +104,14 @@ export const drawShareCard = (canvas, { headline, pct, done, total, streak, leve
   ctx.save();
   ctx.translate(W - 150, H - 150);
   ctx.rotate((12 * Math.PI) / 180);
-  ctx.fillStyle = PINK;
+  ctx.fillStyle = ORANGE;
   ctx.beginPath();
   ctx.arc(0, 0, 92, 0, Math.PI * 2);
   ctx.fill();
   ctx.strokeStyle = INK;
   ctx.lineWidth = 6;
   ctx.stroke();
-  ctx.fillStyle = '#ffffff';
+  ctx.fillStyle = INK;
   ctx.font = display(26);
   ctx.textAlign = 'center';
   ctx.fillText('100%', 0, -8);
@@ -169,7 +169,7 @@ const ShareDialog = ({ open, onClose, card }) => {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'mldl-progress.png';
+      a.download = 'atlas-progress.png';
       a.click();
       URL.revokeObjectURL(url);
     } catch {
@@ -180,7 +180,7 @@ const ShareDialog = ({ open, onClose, card }) => {
   const nativeShare = async () => {
     try {
       const blob = await canvasBlob(canvasRef.current);
-      const file = new File([blob], 'mldl-progress.png', { type: 'image/png' });
+      const file = new File([blob], 'atlas-progress.png', { type: 'image/png' });
       if (navigator.canShare?.({ files: [file] })) {
         await navigator.share({ files: [file], text: shareText(card) });
         return;
@@ -202,7 +202,7 @@ const ShareDialog = ({ open, onClose, card }) => {
       <div className="brut-card-lg w-full max-w-2xl animate-stamp-in" onClick={(e) => e.stopPropagation()}>
         <div className="brut-titlebar">
           <span>share_progress.png</span>
-          <button onClick={onClose} aria-label="Close" className="hover:text-hot-pink">
+          <button onClick={onClose} aria-label="Close" className="hover:text-orange-500">
             <X size={16} />
           </button>
         </div>
@@ -220,7 +220,7 @@ const ShareDialog = ({ open, onClose, card }) => {
                 <button onClick={download} className="brut-btn px-4 py-2 text-sm">
                   <Download size={16} /> Download PNG
                 </button>
-                <button onClick={nativeShare} className="brut-btn brut-btn-pink px-4 py-2 text-sm">
+                <button onClick={nativeShare} className="brut-btn brut-btn-yellow px-4 py-2 text-sm">
                   <Share2 size={16} /> Share
                 </button>
               </>

@@ -2,59 +2,29 @@ import { useState, useEffect } from 'react';
 import { syncCanvasBg } from '../theme';
 
 const useDarkMode = () => {
+  // Dark is the default — Orbit's canvas is ink, and ATLAS matches it. Only an
+  // explicit saved preference opts into light. This must agree with the
+  // pre-paint script in index.html or the first frame flashes the wrong theme.
   const [darkMode, setDarkMode] = useState(() => {
-    // Check if window is defined to avoid SSR errors.
-    if (typeof window === 'undefined') {
-      // On the server, we can't access localStorage. Default to dark mode.
-      return true;
-    }
-
-    // On the client, initialize state from localStorage or browser preference.
+    if (typeof window === 'undefined') return true;
     const savedMode = window.localStorage.getItem('darkMode');
-
-    if (savedMode !== null) {
-      // User has explicitly set a preference
-      return savedMode === 'true';
-    } else {
-      // No saved preference - check browser's preferred color scheme
-      return window.matchMedia('(prefers-color-scheme: dark)').matches;
-    }
+    return savedMode === null ? true : savedMode === 'true';
   });
 
   useEffect(() => {
-    // Update class on <html> when darkMode changes
     document.documentElement.classList.toggle('dark', darkMode);
-    // Keep the canvas color in sync (the pre-paint inline style overrides CSS).
-    // syncCanvasBg picks the right hex from the dark + legacy classes now set.
+    // The pre-paint inline style beats the stylesheet, so keep it in step.
     syncCanvasBg();
-
-    // Save to localStorage when user explicitly toggles
-    // (not on initial load from browser preference)
-    const savedMode = localStorage.getItem('darkMode');
-    if (savedMode !== null || darkMode !== window.matchMedia('(prefers-color-scheme: dark)').matches) {
-      localStorage.setItem('darkMode', String(darkMode));
-    }
   }, [darkMode]);
 
-  useEffect(() => {
-    // Listen for changes to browser theme preference
-    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-
-    const handleThemeChange = (e) => {
-      // Only auto-switch if user hasn't set an explicit preference
-      if (localStorage.getItem('darkMode') === null) {
-        setDarkMode(e.matches);
-      }
-    };
-
-    mediaQuery.addEventListener('change', handleThemeChange);
-
-    // Cleanup listener on unmount
-    return () => mediaQuery.removeEventListener('change', handleThemeChange);
-  }, []);
-
+  // Persist only on a real toggle. Writing on mount would turn the dark
+  // default into a stored preference the user never actually chose.
   const toggleDarkMode = () => {
-    setDarkMode(prevMode => !prevMode);
+    setDarkMode((prev) => {
+      const next = !prev;
+      localStorage.setItem('darkMode', String(next));
+      return next;
+    });
   };
 
   return [darkMode, toggleDarkMode];

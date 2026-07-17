@@ -31,22 +31,22 @@ const Search = () => {
     const roadmapData = {
       'Machine Learning': {
         icon: <Brain className="h-3.5 w-3.5" />,
-        color: 'bg-electric text-white border-[#0a0a0a]',
+        color: 'bg-orange-400 text-white border-[#0a0a0a]',
         path: '/machinelearning'
       },
       'Deep Learning': {
         icon: <Zap className="h-3.5 w-3.5" />,
-        color: 'bg-hot-pink text-white border-[#0a0a0a]',
+        color: 'bg-orange-500 text-white border-[#0a0a0a]',
         path: '/deeplearning'
       },
       'Generative AI': {
         icon: <Sparkles className="h-3.5 w-3.5" />,
-        color: 'bg-cyber-yellow text-[#0a0a0a] border-[#0a0a0a]',
+        color: 'bg-yellow-400 text-[#0a0a0a] border-[#0a0a0a]',
         path: '/genai'
       },
       'Prerequisites': {
         icon: <Book className="h-3.5 w-3.5" />,
-        color: 'bg-pastel-mint text-ink border-ink',
+        color: 'bg-fill-paper text-ink border-ink',
         path: '/prerequisites'
       }
     };
@@ -175,10 +175,10 @@ const Search = () => {
             </span>
             <h1 className="font-display text-4xl uppercase tracking-tight text-ink sm:text-5xl">
               Search{' '}
-              <span className="inline-block rotate-[-1deg] bg-electric px-2 text-white shadow-brut-sm">resources</span>
+              <span className="inline-block rotate-[-1deg] bg-orange-400 px-2 text-white shadow-brut-sm">resources</span>
             </h1>
             <p className="mx-auto mt-4 max-w-xl text-soft">
-              Find topics across ML, DL, GenAI, and Prerequisites roadmaps.
+              Find topics across every ATLAS track.
             </p>
           </motion.div>
 
@@ -202,7 +202,7 @@ const Search = () => {
                 <button
                   onClick={clearSearch}
                   aria-label="Clear search"
-                  className="absolute right-4 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center border-2 border-ink bg-surface text-soft transition-colors duration-150 hover:bg-hot-pink hover:text-white"
+                  className="absolute right-4 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center border-2 border-ink bg-surface text-soft transition-colors duration-150 hover:bg-orange-500 hover:text-white"
                 >
                   <X className="h-5 w-5" />
                 </button>
@@ -214,7 +214,7 @@ const Search = () => {
           <div className="mx-auto max-w-4xl">
             {!searchQuery && (
               <div className="brut-card mx-auto max-w-xl px-6 py-14 text-center">
-                <span className="mx-auto mb-5 grid h-16 w-16 place-items-center border-[3px] border-[#0a0a0a] bg-electric text-white shadow-brut-sm">
+                <span className="mx-auto mb-5 grid h-16 w-16 place-items-center border-[3px] border-[#0a0a0a] bg-orange-400 text-white shadow-brut-sm">
                   <SearchIcon className="h-8 w-8" />
                 </span>
                 <p className="font-display text-lg uppercase text-ink">Start typing to search</p>
@@ -226,7 +226,7 @@ const Search = () => {
 
             {searchQuery && isSearching && (
               <div className="brut-card mx-auto max-w-xl px-6 py-14 text-center">
-                <div className="mx-auto h-10 w-10 animate-spin border-[3px] border-[#0a0a0a] bg-acid" />
+                <div className="mx-auto h-10 w-10 animate-spin border-[3px] border-[#0a0a0a] bg-orange-500" />
                 <p className="mt-4 font-mono text-sm font-bold uppercase text-soft">Searching…</p>
               </div>
             )}
@@ -302,7 +302,7 @@ const Search = () => {
                                         href={result.url}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="group inline-flex items-start gap-1.5 font-bold text-hot-pink"
+                                        className="group inline-flex items-start gap-1.5 font-bold text-orange-500"
                                       >
                                         <span className="leading-snug">{result.title}</span>
                                         <ExternalLink className="mt-0.5 h-4 w-4 shrink-0 opacity-70 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -312,7 +312,7 @@ const Search = () => {
                                         href={result.articleLink}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="group inline-flex items-start gap-1.5 font-bold text-hot-pink"
+                                        className="group inline-flex items-start gap-1.5 font-bold text-orange-500"
                                       >
                                         <span className="leading-snug">{result.title}</span>
                                         <ExternalLink className="mt-0.5 h-4 w-4 shrink-0 opacity-70 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -349,7 +349,7 @@ const Search = () => {
 
                                     {/* Notes */}
                                     {result.notes && (
-                                      <p className="mt-3 border-2 border-ink bg-pastel-yellow p-3 text-sm leading-relaxed text-ink">
+                                      <p className="mt-3 border-2 border-ink bg-fill-yellow p-3 text-sm leading-relaxed text-ink">
                                         <span className="font-bold">Note: </span>
                                         {result.notes}
                                       </p>

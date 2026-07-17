@@ -51,7 +51,7 @@ const ResourceCard = ({ item, index, ctaLabel }) => (
       </span>
     </div>
     <p className="mb-5 mt-2 text-sm text-soft">by {item.author}</p>
-    <span className="mt-auto inline-flex items-center gap-1.5 text-sm font-bold uppercase text-hot-pink">
+    <span className="mt-auto inline-flex items-center gap-1.5 text-sm font-bold uppercase text-orange-500">
       {ctaLabel}
       <ExternalLink className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5" />
     </span>
@@ -104,7 +104,7 @@ const Books = () => {
           >
             <motion.h1 variants={fadeUp} custom={0} className="font-display text-4xl uppercase tracking-tight text-ink sm:text-5xl">
               Books &amp;{' '}
-              <span className="inline-block rotate-[-1deg] bg-hot-pink px-2 text-white shadow-brut-sm">Articles</span>
+              <span className="inline-block rotate-[-1deg] bg-orange-500 px-2 text-white shadow-brut-sm">Articles</span>
             </motion.h1>
             <motion.p variants={fadeUp} custom={1} className="mx-auto mt-4 max-w-xl text-lg leading-relaxed text-soft">
               A curated collection of essential resources for Machine Learning and Deep Learning
@@ -145,7 +145,7 @@ const Books = () => {
           {/* Books Section */}
           <section className="mb-16">
             <h2 className="mb-6 flex items-center gap-3 font-display text-2xl uppercase text-ink">
-              <span className="grid h-10 w-10 place-items-center border-[3px] border-[#0a0a0a] bg-acid text-[#0a0a0a] shadow-brut-sm">
+              <span className="grid h-10 w-10 place-items-center border-[3px] border-[#0a0a0a] bg-orange-500 text-[#0a0a0a] shadow-brut-sm">
                 <Book className="h-5 w-5" />
               </span>
               Books
@@ -166,7 +166,7 @@ const Books = () => {
           {/* Articles Section */}
           <section>
             <h2 className="mb-6 flex items-center gap-3 font-display text-2xl uppercase text-ink">
-              <span className="grid h-10 w-10 place-items-center border-[3px] border-[#0a0a0a] bg-electric text-white shadow-brut-sm">
+              <span className="grid h-10 w-10 place-items-center border-[3px] border-[#0a0a0a] bg-orange-400 text-white shadow-brut-sm">
                 <FileText className="h-5 w-5" />
               </span>
               Articles

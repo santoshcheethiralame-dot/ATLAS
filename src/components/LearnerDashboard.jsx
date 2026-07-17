@@ -1,6 +1,6 @@
-import { useState, useEffect } from 'react';
+import { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { Trophy, Target, BookOpen, CheckCircle, Circle, TrendingUp, Award, Calendar, BarChart3, ArrowRight, Share2 } from 'lucide-react';
+import { Trophy, BookOpen, CheckCircle, Circle, Calendar, BarChart3, ArrowRight, Share2 } from 'lucide-react';
 import Navbar from './Navbar';
 import { motion } from 'framer-motion';
 import { Helmet } from 'react-helmet';
@@ -9,11 +9,8 @@ import BrutalBackground from './BrutalBackground';
 import useDarkMode from './useDarkMode';
 import BackToTopButton from './BackToTopButton';
 import ShareDialog from './ShareCard';
-import { useGamification } from '../contexts/GamificationContext';
-import categorizedMLContent from '../../categorizedMLContent';
-import categorizedDLContent from '../../categorizedDLContent';
-import categorizedGenAIContent from '../../categorizedGenAIContent';
-import categorizedPrerequisiteContent from '../../categorizedPrerequisiteContent';
+import { useGamification, ROADMAPS } from '../contexts/GamificationContext';
+import { tone } from '../tones';
 
 // Animation variants — snappy fadeUp + stagger like HomePage
 const fadeUp = {
@@ -28,15 +25,12 @@ const fadeUp = {
 const LearnerDashboard = () => {
   const [darkMode, baseToggleDarkMode] = useDarkMode();
   const [isTransitioning, setIsTransitioning] = useState(false);
-  const [progress, setProgress] = useState({});
   const [shareOpen, setShareOpen] = useState(false);
+  /* Everything below derives from the gamification context, which reads the
+     same localStorage the roadmaps write. This component used to keep its own
+     roadmap list and re-count progress itself — that drifted to 4 of 11 tracks
+     and quietly under-reported. One source of truth: ROADMAPS. */
   const { streak, level, roadmaps: gamifiedRoadmaps } = useGamification();
-  const [stats, setStats] = useState({
-    totalTopics: 0,
-    completedTopics: 0,
-    inProgressTopics: 0,
-    percentComplete: 0
-  });
 
   const toggleDarkMode = () => {
     setIsTransitioning(true);
@@ -44,143 +38,33 @@ const LearnerDashboard = () => {
     setTimeout(() => setIsTransitioning(false), 300);
   };
 
-  // Roadmaps configuration with localStorage keys and content
-  const roadmaps = [
-    {
-      id: 'prerequisiteRoadmapProgress',
-      title: 'Prerequisites',
-      path: '/prerequisites',
-      fill: 'var(--pastel-mint)',
-      loud: '#00873c',
-      icon: <BookOpen className="w-5 h-5" />,
-      content: categorizedPrerequisiteContent
-    },
-    {
-      id: 'mlRoadmapProgress',
-      title: 'Machine Learning',
-      path: '/machinelearning',
-      fill: 'var(--pastel-blue)',
-      loud: '#3300ff',
-      icon: <Target className="w-5 h-5" />,
-      content: categorizedMLContent
-    },
-    {
-      id: 'dlRoadmapProgress',
-      title: 'Deep Learning',
-      path: '/deeplearning',
-      fill: 'var(--pastel-pink)',
-      loud: '#ff2e88',
-      icon: <TrendingUp className="w-5 h-5" />,
-      content: categorizedDLContent
-    },
-    {
-      id: 'genaiRoadmapProgress',
-      title: 'Generative AI',
-      path: '/genai',
-      fill: 'var(--pastel-yellow)',
-      loud: '#e07800',
-      icon: <Award className="w-5 h-5" />,
-      content: categorizedGenAIContent
+  // Track cards, in ROADMAPS order, with progress already counted by the context.
+  const tracks = ROADMAPS.map((r) => ({ ...r, ...(gamifiedRoadmaps[r.slug] || { done: 0, total: 0, pct: 0 }) }));
+
+  const stats = tracks.reduce(
+    (acc, t) => ({ totalTopics: acc.totalTopics + t.total, completedTopics: acc.completedTopics + t.done }),
+    { totalTopics: 0, completedTopics: 0 },
+  );
+  const percentComplete = stats.totalTopics === 0 ? 0 : Math.round((stats.completedTopics / stats.totalTopics) * 100);
+
+  /* Recent activity. Progress keys are `${topic}_${url}` with boolean values;
+     insertion order is the only ordering localStorage gives us, so "recent" is
+     approximate — good enough for a nudge, not a log. */
+  const recentActivity = useMemo(() => {
+    const out = [];
+    for (const r of ROADMAPS) {
+      let parsed;
+      try {
+        parsed = JSON.parse(localStorage.getItem(r.storageKey) || '{}');
+      } catch {
+        continue;
+      }
+      for (const [key, done] of Object.entries(parsed)) {
+        if (done === true) out.push({ roadmap: r.label, topic: key.split('_')[0], path: r.path });
+      }
     }
-  ];
-
-  // Load progress from localStorage
-  useEffect(() => {
-    const loadProgress = () => {
-      const savedProgress = {};
-      let totalVideos = 0;
-      let completedVideos = 0;
-
-      roadmaps.forEach(roadmap => {
-        // Calculate total resources from content
-        const roadmapContent = roadmap.content;
-        if (roadmapContent) {
-          Object.keys(roadmapContent).forEach(topicName => {
-            const videos = roadmapContent[topicName];
-            totalVideos += videos.length;
-          });
-        }
-
-        // Load progress from localStorage
-        const roadmapProgress = localStorage.getItem(roadmap.id);
-        if (roadmapProgress) {
-          try {
-            const parsed = JSON.parse(roadmapProgress);
-            savedProgress[roadmap.id] = parsed;
-
-            // Calculate completed count - the progress object has keys like "TopicName_videoUrl"
-            // and values are boolean (true for completed)
-            Object.keys(parsed).forEach(key => {
-              if (parsed[key] === true) {
-                completedVideos++;
-              }
-            });
-          } catch (e) {
-            console.error('Error parsing progress for', roadmap.id, e);
-          }
-        }
-      });
-
-      setProgress(savedProgress);
-      setStats({
-        totalTopics: totalVideos,
-        completedTopics: completedVideos,
-        inProgressTopics: 0, // Not tracked in the current system
-        percentComplete: totalVideos > 0 ? Math.round((completedVideos / totalVideos) * 100) : 0
-      });
-    };
-
-    loadProgress();
+    return out.slice(-5).reverse();
   }, []);
-
-  // Calculate progress for each roadmap
-  const getRoadmapProgress = (roadmapId) => {
-    const roadmap = roadmaps.find(r => r.id === roadmapId);
-    const roadmapData = progress[roadmapId] || {};
-
-    // Calculate total resources from content
-    let total = 0;
-    if (roadmap && roadmap.content) {
-      Object.keys(roadmap.content).forEach(topicName => {
-        const videos = roadmap.content[topicName];
-        total += videos.length;
-      });
-    }
-
-    // Count completed videos
-    const completed = Object.keys(roadmapData).filter(v => roadmapData[v] === true).length;
-    const percent = total > 0 ? Math.round((completed / total) * 100) : 0;
-
-    return { completed, inProgress: 0, total, percent };
-  };
-
-  // Get recent activity (last 5 updates)
-  const getRecentActivity = () => {
-    const activities = [];
-
-    roadmaps.forEach(roadmap => {
-      const roadmapProgress = progress[roadmap.id] || {};
-      Object.keys(roadmapProgress).forEach(videoKey => {
-        // Extract topic name from key format "TopicName_videoUrl"
-        const topicName = videoKey.split('_')[0];
-        const isCompleted = roadmapProgress[videoKey] === true;
-
-        if (isCompleted) {
-          activities.push({
-            roadmap: roadmap.title,
-            topic: topicName,
-            status: 'completed',
-            roadmapId: roadmap.id
-          });
-        }
-      });
-    });
-
-    // Return last 5 items
-    return activities.slice(-5).reverse();
-  };
-
-  const recentActivity = getRecentActivity();
 
   // Share card data — overall totals from the gamification context
   const shareTotals = Object.values(gamifiedRoadmaps).reduce(
@@ -197,20 +81,21 @@ const LearnerDashboard = () => {
     levelName: level.name,
   };
 
-  // Summary stat tiles
+  // Summary stat tiles. `toneName` — not a raw fill — so the text stays legible
+  // in both themes (see src/tones.js).
   const statCards = [
-    { label: 'Total Resources', value: stats.totalTopics, icon: <BookOpen className="h-5 w-5" />, fill: 'var(--pastel-blue)' },
-    { label: 'Completed', value: stats.completedTopics, icon: <CheckCircle className="h-5 w-5" />, fill: 'var(--pastel-mint)' },
-    { label: 'Remaining', value: stats.totalTopics - stats.completedTopics, icon: <Circle className="h-5 w-5" />, fill: 'var(--pastel-yellow)' },
+    { label: 'Total Resources', value: stats.totalTopics, icon: <BookOpen className="h-5 w-5" />, toneName: 'ink' },
+    { label: 'Completed', value: stats.completedTopics, icon: <CheckCircle className="h-5 w-5" />, toneName: 'paper' },
+    { label: 'Remaining', value: stats.totalTopics - stats.completedTopics, icon: <Circle className="h-5 w-5" />, toneName: 'yellow' },
   ];
 
   return (
     <>
       <Helmet>
-        <title>Learner Dashboard | Track Your Progress</title>
+        <title>Dashboard | ATLAS</title>
         <meta
           name="description"
-          content="Track your learning progress across all ML/DL roadmaps. Monitor completed topics and continue your journey to AI mastery."
+          content="Progress across every ATLAS track, from DSA to AI safety."
         />
       </Helmet>
 
@@ -227,16 +112,16 @@ const LearnerDashboard = () => {
             transition={{ duration: 0.3, ease: 'easeOut' }}
             className="mx-auto mb-12 max-w-2xl text-center"
           >
-            <span className="brut-chip mb-4 bg-pastel-yellow">
+            <span className="brut-chip mb-4 bg-fill-yellow">
               <Trophy className="h-4 w-4" /> Your Progress
             </span>
             <h1 className="font-display text-4xl uppercase tracking-tight text-ink sm:text-5xl">
               Your Learning Dashboard
             </h1>
             <p className="mx-auto mt-4 max-w-xl text-soft">
-              Track your progress and stay motivated on your AI learning journey.
+              Every track, and how far in you actually are.
             </p>
-            <button onClick={() => setShareOpen(true)} className="brut-btn brut-btn-pink mt-6 px-6 py-3 text-sm">
+            <button onClick={() => setShareOpen(true)} className="brut-btn brut-btn-yellow mt-6 px-6 py-3 text-sm">
               <Share2 className="h-4 w-4" strokeWidth={3} /> Share my progress
             </button>
           </motion.div>
@@ -248,38 +133,46 @@ const LearnerDashboard = () => {
             animate="visible"
             className="mb-12 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4"
           >
-            {statCards.map((card, i) => (
-              <motion.div
-                key={card.label}
-                variants={fadeUp}
-                className={`border-[3px] border-ink p-6 shadow-brut ${i % 2 === 0 ? 'rotate-[-0.5deg]' : 'rotate-[0.5deg]'}`}
-                style={{ background: card.fill }}
-              >
-                <div className="mb-4 flex items-center justify-between">
-                  <span className="font-mono text-xs font-bold uppercase tracking-wider text-soft">{card.label}</span>
-                  <span className="grid h-11 w-11 place-items-center border-[3px] border-ink bg-surface text-ink">
-                    {card.icon}
-                  </span>
-                </div>
-                <div className="font-display text-4xl text-ink">{card.value}</div>
-              </motion.div>
-            ))}
+            {statCards.map((card) => {
+              const t = tone(card.toneName);
+              return (
+                <motion.div
+                  key={card.label}
+                  variants={fadeUp}
+                  className="border-[3px] border-ink p-6 shadow-brut"
+                  style={{ background: t.bg, color: t.fg }}
+                >
+                  <div className="mb-4 flex items-center justify-between">
+                    <span className="font-mono text-xs font-bold uppercase tracking-wider" style={{ color: t.sub }}>
+                      {card.label}
+                    </span>
+                    <span
+                      className="grid h-11 w-11 place-items-center border-[3px]"
+                      style={{ borderColor: t.fg, color: t.fg }}
+                    >
+                      {card.icon}
+                    </span>
+                  </div>
+                  <div className="font-display text-4xl" style={{ color: t.fg }}>{card.value}</div>
+                </motion.div>
+              );
+            })}
 
-            {/* Overall Progress — loud acid tile */}
+            {/* Overall progress — the loud tile */}
             <motion.div
               variants={fadeUp}
-              className="rotate-[-0.5deg] border-[3px] border-[#0a0a0a] bg-acid p-6 shadow-brut"
+              className="rotate-[-0.5deg] border-[3px] border-[#0a0a0a] bg-orange-500 p-6 shadow-brut"
             >
               <div className="mb-4 flex items-center justify-between">
                 <span className="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-[#0a0a0a]">
                   <BarChart3 className="h-4 w-4" /> Overall Progress
                 </span>
               </div>
-              <div className="font-display text-4xl text-[#0a0a0a]">{stats.percentComplete}%</div>
+              <div className="font-display text-4xl text-[#0a0a0a]">{percentComplete}%</div>
               <div className="mt-3 h-3 border-2 border-[#0a0a0a] bg-white">
                 <div
                   className="h-full bg-[#0a0a0a]"
-                  style={{ width: `${stats.percentComplete}%`, transition: 'width 0.5s cubic-bezier(0.22,1,0.36,1)' }}
+                  style={{ width: `${percentComplete}%`, transition: 'width 0.5s cubic-bezier(0.22,1,0.36,1)' }}
                 />
               </div>
             </motion.div>
@@ -296,52 +189,54 @@ const LearnerDashboard = () => {
               Progress by Roadmap
             </h2>
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-              {roadmaps.map((roadmap, index) => {
-                const roadmapProgress = getRoadmapProgress(roadmap.id);
+              {tracks.map((track, index) => {
+                const t = tone(track.tone);
                 return (
                   <motion.div
-                    key={roadmap.id}
+                    key={track.slug}
                     custom={index}
                     variants={fadeUp}
                     initial="hidden"
                     animate="visible"
-                    className={`brut-hover border-[3px] border-ink p-6 shadow-brut ${index % 2 === 0 ? 'rotate-[-0.5deg]' : 'rotate-[0.5deg]'} hover:rotate-0`}
-                    style={{ background: roadmap.fill }}
+                    className="brut-hover border-[3px] border-ink p-6 shadow-brut"
+                    style={{ background: t.bg, color: t.fg }}
                   >
                     <div className="mb-4 flex items-center gap-3">
                       <span
-                        className="grid h-12 w-12 shrink-0 place-items-center border-[3px] border-[#0a0a0a] text-white shadow-brut-sm"
-                        style={{ background: roadmap.loud }}
+                        className="grid h-12 w-12 shrink-0 place-items-center border-[3px] border-[#0a0a0a] text-2xl shadow-brut-sm"
+                        style={{ background: t.badge }}
                       >
-                        {roadmap.icon}
+                        {track.icon}
                       </span>
                       <div className="min-w-0">
-                        <h3 className="font-display text-lg uppercase text-ink">
-                          {roadmap.title}
+                        <h3 className="font-display text-lg uppercase" style={{ color: t.fg }}>
+                          {track.label}
                         </h3>
-                        <p className="font-mono text-xs font-bold text-soft">
-                          {roadmapProgress.completed} of {roadmapProgress.total} resources
+                        <p className="font-mono text-xs font-bold" style={{ color: t.sub }}>
+                          {track.done} of {track.total} resources
+                          {track.notes > 0 && ` · ${track.notes} notes`}
                         </p>
                       </div>
                     </div>
 
-                    {/* Progress Bar — roadmap accent */}
-                    <div className="brut-progress mb-3 w-full">
+                    {/* Progress bar — reads against this card's fill */}
+                    <div className="mb-3 h-4 w-full border-[3px]" style={{ borderColor: t.fg }}>
                       <div
-                        data-full={roadmapProgress.percent === 100}
-                        style={{ width: `${roadmapProgress.percent}%`, background: roadmap.loud }}
+                        className="h-full transition-[width] duration-500"
+                        style={{ width: `${track.pct}%`, background: t.fg }}
                       />
                     </div>
 
                     <div className="flex items-center justify-between">
-                      <span className="font-mono text-sm font-bold text-soft">
-                        {roadmapProgress.percent}% Complete
+                      <span className="font-mono text-sm font-bold" style={{ color: t.sub }}>
+                        {track.pct}% complete
                       </span>
                       <Link
-                        to={roadmap.path}
-                        className="group inline-flex items-center gap-1.5 text-sm font-bold uppercase text-ink"
+                        to={track.path}
+                        className="group inline-flex items-center gap-1.5 text-sm font-bold uppercase"
+                        style={{ color: t.fg }}
                       >
-                        Continue
+                        {track.done > 0 ? 'Continue' : 'Start'}
                         <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-1" strokeWidth={3} />
                       </Link>
                     </div>
@@ -360,7 +255,7 @@ const LearnerDashboard = () => {
               className="brut-card p-6 sm:p-8"
             >
               <div className="mb-6 flex items-center gap-3">
-                <span className="grid h-11 w-11 place-items-center border-[3px] border-[#0a0a0a] bg-electric text-white shadow-brut-sm">
+                <span className="grid h-11 w-11 place-items-center border-[3px] border-[#0a0a0a] bg-orange-500 text-[#0a0a0a] shadow-brut-sm">
                   <Calendar className="h-5 w-5" />
                 </span>
                 <h2 className="font-display text-2xl uppercase text-ink">
@@ -384,7 +279,7 @@ const LearnerDashboard = () => {
                         </p>
                       </div>
                     </div>
-                    <span className="brut-chip bg-pastel-mint">
+                    <span className="brut-chip bg-fill-paper">
                       Completed
                     </span>
                   </div>
@@ -401,7 +296,7 @@ const LearnerDashboard = () => {
               transition={{ delay: 0.15, duration: 0.3, ease: 'easeOut' }}
               className="brut-card px-6 py-16 text-center"
             >
-              <span className="mx-auto mb-5 grid h-16 w-16 place-items-center border-[3px] border-[#0a0a0a] bg-acid text-[#0a0a0a] shadow-brut-sm">
+              <span className="mx-auto mb-5 grid h-16 w-16 place-items-center border-[3px] border-[#0a0a0a] bg-orange-500 text-[#0a0a0a] shadow-brut-sm">
                 <BookOpen className="h-8 w-8" />
               </span>
               <h3 className="mb-2 font-display text-xl uppercase text-ink">

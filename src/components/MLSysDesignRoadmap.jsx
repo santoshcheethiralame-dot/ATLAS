@@ -22,8 +22,8 @@ const connections = [
 ];
 
 const accent = {
-  fill: 'var(--pastel-yellow)',
-  loud: '#e07800',
+  fill: 'var(--fill-yellow)',
+  loud: '#ffd60a',
 };
 
 const MLSysDesignRoadmap = () => (

@@ -23,10 +23,10 @@ const CATEGORY_NAMES = {
 
 // rotating loud accent fills so each category reads distinctly
 const ACCENTS = [
-  'bg-acid text-[#0a0a0a]',
-  'bg-electric text-white',
-  'bg-hot-pink text-white',
-  'bg-cyber-yellow text-[#0a0a0a]',
+  'bg-orange-500 text-[#0a0a0a]',
+  'bg-orange-400 text-white',
+  'bg-orange-500 text-white',
+  'bg-yellow-400 text-[#0a0a0a]',
 ];
 
 const fadeUp = {
@@ -83,11 +83,11 @@ const ResearchPaper = () => {
             transition={{ duration: 0.3, ease: 'easeOut' }}
             className="mx-auto mb-10 max-w-2xl text-center"
           >
-            <span className="brut-chip mb-4 bg-pastel-yellow">
+            <span className="brut-chip mb-4 bg-fill-yellow">
               Paper Library
             </span>
             <h1 className="font-display text-4xl uppercase tracking-tight text-ink sm:text-5xl">
-              Research <span className="inline-block rotate-[-1deg] bg-hot-pink px-2 text-white shadow-brut-sm">Papers</span>
+              Research <span className="inline-block rotate-[-1deg] bg-orange-500 px-2 text-white shadow-brut-sm">Papers</span>
             </h1>
             <p className="mx-auto mt-4 max-w-xl text-soft">
               A curated collection of essential papers in AI and Machine Learning — from the foundations to the frontier.

@@ -12,11 +12,11 @@ import ShareDialog from './ShareCard';
 import useDarkMode from './useDarkMode';
 import { useGamification, XP_PER_RESOURCE } from '../contexts/GamificationContext';
 
-const DEFAULT_ACCENT = { fill: 'var(--pastel-blue)', loud: '#3300ff' };
+const DEFAULT_ACCENT = { fill: 'var(--fill-ink)', loud: '#ff5a1f' };
 
-/* AA contrast on the loud badge fills: only electric blue is dark
-   enough for white text; the rest need black. */
-const loudInk = (loud) => (loud === '#3300ff' ? '#ffffff' : '#0a0a0a');
+/* Both brand louds take ink text: orange 5.5:1, yellow 13.9:1. White on
+   either fails AA, so there is nothing to branch on. */
+const LOUD_INK = '#0a0a0a';
 
 const RoadmapView = ({
   topics,
@@ -218,16 +218,16 @@ const RoadmapView = ({
               onMouseEnter={() => setHoveredTopic(topic)}
               onMouseLeave={() => setHoveredTopic(null)}
               className={`group relative w-[215px] border-[3px] border-ink p-3 text-left shadow-brut-sm transition-all duration-150 hover:rotate-0 hover:shadow-brut ${tilt} hover:-translate-y-1`}
-              style={{ background: progress === 100 ? 'var(--pastel-mint)' : a.fill }}
+              style={{ background: progress === 100 ? 'var(--fill-paper)' : a.fill }}
             >
               <span
                 className="absolute -left-2.5 -top-2.5 grid h-7 w-7 place-items-center border-2 border-[#0a0a0a] font-mono text-[12px] font-bold"
-                style={{ background: a.loud, color: loudInk(a.loud) }}
+                style={{ background: a.loud, color: LOUD_INK }}
               >
                 {topic.id}
               </span>
               {progress === 100 && (
-                <span className="absolute -right-2 -top-2 grid h-7 w-7 rotate-12 place-items-center border-2 border-[#0a0a0a] bg-acid text-[#0a0a0a]">
+                <span className="absolute -right-2 -top-2 grid h-7 w-7 rotate-12 place-items-center border-2 border-[#0a0a0a] bg-orange-500 text-[#0a0a0a]">
                   <Check size={15} strokeWidth={4} />
                 </span>
               )}
@@ -236,7 +236,7 @@ const RoadmapView = ({
                 <div className="min-w-0 flex-1">
                   <p className="line-clamp-3 text-[13px] font-bold leading-snug text-ink">{topic.name}</p>
                   <div className="mt-2 h-2.5 border-2 border-ink bg-surface">
-                    <div className="h-full bg-acid" style={{ width: `${progress}%` }} />
+                    <div className="h-full bg-orange-500" style={{ width: `${progress}%` }} />
                   </div>
                   <p className="mt-1 font-mono text-[10px] font-semibold tracking-wide text-soft">
                     {progress}% · {count} res
@@ -265,7 +265,7 @@ const RoadmapView = ({
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: i * 0.04, duration: 0.25 }}
             className={`group relative border-[3px] border-ink p-5 text-left shadow-brut-sm active:translate-x-0.5 active:translate-y-0.5 active:shadow-none ${tilt}`}
-            style={{ background: progress === 100 ? 'var(--pastel-mint)' : a.fill }}
+            style={{ background: progress === 100 ? 'var(--fill-paper)' : a.fill }}
           >
             <div className="flex items-center gap-4">
               <span className="grid h-12 w-12 shrink-0 place-items-center border-[3px] border-ink bg-surface text-2xl">
@@ -275,12 +275,12 @@ const RoadmapView = ({
                 <div className="mb-1 flex items-center gap-2">
                   <span className="font-mono text-[11px] font-bold text-soft">{String(topic.id).padStart(2, '0')}</span>
                   {progress === 100 && (
-                    <span className="border-2 border-ink bg-acid px-1 font-mono text-[10px] font-bold text-[#0a0a0a]">DONE</span>
+                    <span className="border-2 border-ink bg-orange-500 px-1 font-mono text-[10px] font-bold text-[#0a0a0a]">DONE</span>
                   )}
                 </div>
                 <h2 className="text-base font-bold leading-tight text-ink">{topic.name}</h2>
                 <div className="mt-2 h-2.5 border-2 border-ink bg-surface">
-                  <div className="h-full bg-acid" style={{ width: `${progress}%` }} />
+                  <div className="h-full bg-orange-500" style={{ width: `${progress}%` }} />
                 </div>
                 <p className="mt-1 font-mono text-xs font-semibold text-soft">{count} resources · {progress}%</p>
               </div>
@@ -334,15 +334,15 @@ const RoadmapView = ({
                 </div>
               </div>
               <div className="flex items-center gap-2">
-                <span className="brut-chip bg-pastel-yellow">
+                <span className="brut-chip bg-fill-yellow">
                   <Zap size={12} strokeWidth={3} /> {xp} XP
                 </span>
                 {streak > 0 && (
-                  <span className="brut-chip bg-pastel-pink">
+                  <span className="brut-chip bg-fill-orange">
                     <Flame size={12} strokeWidth={3} /> {streak}-day streak
                   </span>
                 )}
-                <button onClick={() => setShareOpen(true)} className="brut-btn brut-btn-pink px-3 py-1.5 text-xs">
+                <button onClick={() => setShareOpen(true)} className="brut-btn brut-btn-yellow px-3 py-1.5 text-xs">
                   <Share2 size={13} strokeWidth={3} /> Share
                 </button>
               </div>
@@ -437,7 +437,7 @@ const RoadmapView = ({
             animate={{ opacity: 1, scale: 1, rotate: -3 }}
             exit={{ opacity: 0, scale: 0.9 }}
             transition={{ duration: 0.18, ease: [0.34, 1.56, 0.64, 1] }}
-            className="pointer-events-none fixed bottom-24 left-1/2 z-[110] -translate-x-1/2 border-[3px] border-[#0a0a0a] bg-acid px-4 py-2 font-display text-xl text-[#0a0a0a] shadow-brut"
+            className="pointer-events-none fixed bottom-24 left-1/2 z-[110] -translate-x-1/2 border-[3px] border-[#0a0a0a] bg-orange-500 px-4 py-2 font-display text-xl text-[#0a0a0a] shadow-brut"
           >
             +{xpToast.amount} XP
           </motion.div>
@@ -454,7 +454,7 @@ const RoadmapView = ({
             transition={{ duration: 0.2 }}
             className="fixed bottom-6 left-1/2 z-[110] w-[min(92vw,420px)] -translate-x-1/2"
           >
-            <div className="brut-card-lg bg-pastel-yellow p-4">
+            <div className="brut-card-lg bg-fill-yellow p-4">
               <p className="font-mono text-xs font-bold uppercase tracking-wider text-soft">Level up!</p>
               <p className="mt-1 font-display text-xl uppercase text-ink">You&apos;re now a {levelUp.name}</p>
               <div className="mt-3 flex gap-2">

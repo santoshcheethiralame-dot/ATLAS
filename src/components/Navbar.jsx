@@ -26,11 +26,11 @@ const SECONDARY = [
   { path: '/questionbank', label: 'Questions' },
 ];
 
-const openPalette = () => window.dispatchEvent(new Event('mldl:open-palette'));
+const openPalette = () => window.dispatchEvent(new Event('atlas:open-palette'));
 
 const Logo = () => (
   <Link to="/" className="group flex items-center gap-2.5">
-    <span className="grid h-9 w-9 place-items-center border-[3px] border-[#0a0a0a] bg-acid text-[#0a0a0a] shadow-brut-sm transition-transform duration-150 group-hover:-rotate-6">
+    <span className="grid h-9 w-9 place-items-center border-[3px] border-[#0a0a0a] bg-orange-500 text-[#0a0a0a] shadow-brut-sm transition-transform duration-150 group-hover:-rotate-6">
       <Waypoints className="h-5 w-5" strokeWidth={2.6} />
     </span>
     <span className="font-display text-lg tracking-tight text-ink">
@@ -54,14 +54,14 @@ const XpChip = ({ className = '' }) => {
   return (
     <Link
       to="/dashboard"
-      className={`brut-chip bg-pastel-yellow text-ink transition-transform duration-150 hover:-translate-y-0.5 ${className}`}
+      className={`brut-chip bg-fill-yellow text-ink transition-transform duration-150 hover:-translate-y-0.5 ${className}`}
       title={`Level: ${level.name}`}
       aria-label={`${xp} XP, level ${level.name}${streak > 0 ? `, ${streak}-day streak` : ''}`}
     >
       <Zap size={12} strokeWidth={3} />
       {xp} XP
       {streak > 0 && (
-        <span className="flex items-center gap-0.5 text-hot-pink">
+        <span className="flex items-center gap-0.5 text-orange-500">
           <Flame size={12} strokeWidth={3} />
           {streak}
         </span>
@@ -84,7 +84,7 @@ const DesktopLinks = () => {
               to={item.path}
               aria-current={active ? 'page' : undefined}
               className={`px-1.5 py-0.5 text-sm font-bold uppercase tracking-wide transition-colors duration-100 ${
-                active ? 'bg-acid text-[#0a0a0a] shadow-brut-sm' : 'text-soft hover:bg-acid hover:text-[#0a0a0a]'
+                active ? 'bg-orange-500 text-[#0a0a0a] shadow-brut-sm' : 'text-soft hover:bg-orange-500 hover:text-[#0a0a0a]'
               }`}
             >
               {item.label}
@@ -95,7 +95,7 @@ const DesktopLinks = () => {
 
       <li className="relative" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
         <button
-          className="flex items-center gap-1 px-1.5 py-0.5 text-sm font-bold uppercase tracking-wide text-soft hover:bg-acid hover:text-[#0a0a0a]"
+          className="flex items-center gap-1 px-1.5 py-0.5 text-sm font-bold uppercase tracking-wide text-soft hover:bg-orange-500 hover:text-[#0a0a0a]"
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
         >
@@ -115,7 +115,7 @@ const DesktopLinks = () => {
                   key={item.path}
                   to={item.path}
                   className={`block px-3 py-2 text-sm font-bold uppercase tracking-wide ${
-                    active ? 'bg-acid text-[#0a0a0a]' : 'text-soft hover:bg-acid hover:text-[#0a0a0a]'
+                    active ? 'bg-orange-500 text-[#0a0a0a]' : 'text-soft hover:bg-orange-500 hover:text-[#0a0a0a]'
                   }`}
                 >
                   {item.label}
@@ -181,7 +181,7 @@ const MobileSheet = ({ isOpen, onClose, darkMode, toggleDarkMode }) => {
                 to={item.path}
                 onClick={onClose}
                 className={`border-[3px] border-ink px-4 py-3 text-[15px] font-bold uppercase tracking-wide shadow-brut-sm ${
-                  active ? 'bg-acid text-[#0a0a0a]' : 'bg-surface text-ink'
+                  active ? 'bg-orange-500 text-[#0a0a0a]' : 'bg-surface text-ink'
                 }`}
               >
                 {item.label}

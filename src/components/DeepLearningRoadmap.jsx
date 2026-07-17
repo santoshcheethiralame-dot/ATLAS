@@ -20,8 +20,8 @@ const connections = [
 ];
 
 const accent = {
-  fill: 'var(--pastel-pink)',
-  loud: '#ff2e88',
+  fill: 'var(--fill-orange)',
+  loud: '#ff5a1f',
 };
 
 const DeepLearningRoadmap = () => (

@@ -24,8 +24,8 @@ const connections = [
 ];
 
 const accent = {
-  fill: 'var(--pastel-mint)',
-  loud: '#0aa06e',
+  fill: 'var(--fill-paper)',
+  loud: '#ff5a1f',
 };
 
 const MLOpsRoadmap = () => (

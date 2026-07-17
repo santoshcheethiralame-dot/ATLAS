@@ -98,10 +98,10 @@ const CommandPalette = () => {
     };
     window.addEventListener('keydown', onKey);
     const onOpenEvent = () => setOpen(true);
-    window.addEventListener('mldl:open-palette', onOpenEvent);
+    window.addEventListener('atlas:open-palette', onOpenEvent);
     return () => {
       window.removeEventListener('keydown', onKey);
-      window.removeEventListener('mldl:open-palette', onOpenEvent);
+      window.removeEventListener('atlas:open-palette', onOpenEvent);
     };
   }, []);
 
@@ -206,7 +206,7 @@ const CommandPalette = () => {
                   onClick={() => run(r)}
                   onMouseEnter={() => setActive(i)}
                   className={`flex w-full items-center gap-3 border-b-2 border-ink/20 px-4 py-3 text-left ${
-                    i === active ? 'bg-acid text-[#0a0a0a]' : 'text-ink'
+                    i === active ? 'bg-orange-500 text-[#0a0a0a]' : 'text-ink'
                   }`}
                 >
                   <Icon size={15} className="shrink-0" />

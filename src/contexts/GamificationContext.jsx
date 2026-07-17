@@ -3,6 +3,13 @@ import prerequisiteContent from '../../categorizedPrerequisiteContent';
 import mlContent from '../../categorizedMLContent';
 import dlContent from '../../categorizedDLContent';
 import genaiContent from '../../categorizedGenAIContent';
+import dsaContent from '../../categorizedDSAContent';
+import foundationsContent from '../../categorizedFoundationsContent';
+import mlopsContent from '../../categorizedMLOpsContent';
+import aisafetyContent from '../../categorizedAISafetyContent';
+import sysdesignContent from '../../categorizedSysDesignContent';
+import mlsysdesignContent from '../../categorizedMLSysDesignContent';
+import rlContent from '../../categorizedRLContent';
 
 /**
  * Gamification without accounts: XP, levels, streaks, and unlock states
@@ -15,19 +22,44 @@ export const XP_PER_RESOURCE = 10;
 const ACTIVITY_LOG_KEY = 'mldlActivityLog';
 const ACTIVITY_LOG_MAX = 400;
 
+/**
+ * The single source of truth for "what tracks exist". XP, levels, the
+ * dashboard, the command palette and search all derive from this — so a track
+ * missing here silently earns no XP and never shows up. Add new tracks HERE,
+ * not in a component.
+ *
+ * `notes` = count of detailed notes (0 = curated links only).
+ * `tone`  = solid card fill; see --fill-* in index.css.
+ */
 export const ROADMAPS = [
-  { slug: 'prerequisites', label: 'Prerequisites', path: '/prerequisites', storageKey: 'prerequisiteRoadmapProgress', content: prerequisiteContent },
-  { slug: 'machinelearning', label: 'Machine Learning', path: '/machinelearning', storageKey: 'mlRoadmapProgress', content: mlContent },
-  { slug: 'deeplearning', label: 'Deep Learning', path: '/deeplearning', storageKey: 'dlRoadmapProgress', content: dlContent },
-  { slug: 'genai', label: 'Generative AI', path: '/genai', storageKey: 'genaiRoadmapProgress', content: genaiContent },
+  { slug: 'dsa', label: 'DSA Patterns', short: 'DSA', path: '/dsa', storageKey: 'dsaRoadmapProgress', content: dsaContent, notes: 13, tone: 'orange', icon: '⚔️', blurb: 'Seventeen patterns. Read once, then go drill.' },
+  { slug: 'foundations', label: 'Engineering Foundations', short: 'Foundations', path: '/foundations', storageKey: 'foundationsRoadmapProgress', content: foundationsContent, notes: 10, tone: 'paper', icon: '🐧', blurb: 'Linux, shell, Git, networking, SQL, debugging.' },
+  { slug: 'prerequisites', label: 'Prerequisites', short: 'Prereqs', path: '/prerequisites', storageKey: 'prerequisiteRoadmapProgress', content: prerequisiteContent, notes: 0, tone: 'paper', icon: '📐', blurb: 'The maths and Python everything else assumes.' },
+  { slug: 'machinelearning', label: 'Machine Learning', short: 'ML', path: '/machinelearning', storageKey: 'mlRoadmapProgress', content: mlContent, notes: 9, tone: 'ink', icon: '📊', blurb: 'Regression to ensembles. The foundation.' },
+  { slug: 'deeplearning', label: 'Deep Learning', short: 'DL', path: '/deeplearning', storageKey: 'dlRoadmapProgress', content: dlContent, notes: 8, tone: 'orange', icon: '🧠', blurb: 'Neural nets, CNNs, RNNs, Transformers.' },
+  { slug: 'genai', label: 'Generative AI', short: 'GenAI', path: '/genai', storageKey: 'genaiRoadmapProgress', content: genaiContent, notes: 12, tone: 'yellow', icon: '✨', blurb: 'LLMs, prompting, RAG, fine-tuning, agents.' },
+  { slug: 'mlops', label: 'MLOps', short: 'MLOps', path: '/mlops', storageKey: 'mlopsRoadmapProgress', content: mlopsContent, notes: 10, tone: 'paper', icon: '🚀', blurb: 'Getting models out of notebooks and into production.' },
+  { slug: 'ai-safety', label: 'AI Safety', short: 'AI Safety', path: '/ai-safety', storageKey: 'aisafetyRoadmapProgress', content: aisafetyContent, notes: 10, tone: 'ink', icon: '🛡️', blurb: 'Interpretability, alignment, evals, introspection.' },
+  { slug: 'system-design', label: 'System Design', short: 'Sys Design', path: '/system-design', storageKey: 'sysdesignRoadmapProgress', content: sysdesignContent, notes: 10, tone: 'ink', icon: '🏗️', blurb: 'Scale, failure, distributed systems, the interview.' },
+  { slug: 'ml-system-design', label: 'ML System Design', short: 'ML Sys Design', path: '/ml-system-design', storageKey: 'mlsysdesignRoadmapProgress', content: mlsysdesignContent, notes: 9, tone: 'yellow', icon: '🎯', blurb: 'The ML flavour: retrieval, ranking, features.' },
+  { slug: 'reinforcement-learning', label: 'Reinforcement Learning', short: 'RL', path: '/reinforcement-learning', storageKey: 'rlRoadmapProgress', content: rlContent, notes: 10, tone: 'orange', icon: '🎮', blurb: 'MDPs to PPO, and the road to RLHF.' },
 ];
 
+export const TOTAL_NOTES = ROADMAPS.reduce((n, r) => n + r.notes, 0);
+
+/**
+ * Calibrated against the real corpus: 822 resources across the 11 tracks
+ * = 8,220 XP available. The old curve topped out at 3,200 (39%), which was
+ * fine at four tracks and meant maxing out with most of the app unwalked.
+ * Top level now lands near 78% — reachable, but it has to be earned.
+ * Re-check these if the track list changes much.
+ */
 export const LEVELS = [
   { xp: 0, name: 'Perceptron' },
-  { xp: 250, name: 'Gradient Descender' },
-  { xp: 750, name: 'Backpropagator' },
-  { xp: 1750, name: 'Transformer' },
-  { xp: 3200, name: 'Superintelligence(ish)' },
+  { xp: 600, name: 'Gradient Descender' },
+  { xp: 1800, name: 'Backpropagator' },
+  { xp: 3800, name: 'Transformer' },
+  { xp: 6400, name: 'Superintelligence(ish)' },
 ];
 
 const safeRead = (key, fallback) => {

@@ -38,7 +38,7 @@ const Footer = () => (
         {/* Brand */}
         <div className="col-span-2">
           <Link to="/" className="group inline-flex items-center gap-2.5">
-            <span className="grid h-9 w-9 place-items-center border-[3px] border-[#0a0a0a] bg-acid text-[#0a0a0a] shadow-brut-sm">
+            <span className="grid h-9 w-9 place-items-center border-[3px] border-[#0a0a0a] bg-orange-500 text-[#0a0a0a] shadow-brut-sm">
               <Waypoints className="h-5 w-5" strokeWidth={2.6} />
             </span>
             <span className="font-display text-xl text-ink">ATLAS</span>

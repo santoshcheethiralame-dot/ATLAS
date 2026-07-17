@@ -41,55 +41,55 @@ const QuestionBank = () => {
       id: 'python',
       name: 'Python Basics',
       icon: Code2,
-      color: 'bg-acid text-[#0a0a0a]',
+      color: 'bg-orange-500 text-[#0a0a0a]',
     },
     {
       id: 'sql',
       name: 'SQL',
       icon: Database,
-      color: 'bg-electric text-white',
+      color: 'bg-orange-400 text-white',
     },
     {
       id: 'ml',
       name: 'Machine Learning',
       icon: Brain,
-      color: 'bg-hot-pink text-white',
+      color: 'bg-orange-500 text-white',
     },
     {
       id: 'dl',
       name: 'Deep Learning',
       icon: Cpu,
-      color: 'bg-cyber-yellow text-[#0a0a0a]',
+      color: 'bg-yellow-400 text-[#0a0a0a]',
     },
     {
       id: 'genai',
       name: 'Generative AI',
       icon: Sparkles,
-      color: 'bg-acid text-[#0a0a0a]',
+      color: 'bg-orange-500 text-[#0a0a0a]',
     },
     {
       id: 'rag',
       name: 'RAG',
       icon: Sparkles,
-      color: 'bg-electric text-white',
+      color: 'bg-orange-400 text-white',
     },
     {
       id: 'statistics',
       name: 'Statistics',
       icon: BarChart3,
-      color: 'bg-hot-pink text-white',
+      color: 'bg-orange-500 text-white',
     },
     {
       id: 'algorithms',
       name: 'Algorithms',
       icon: GitBranch,
-      color: 'bg-cyber-yellow text-[#0a0a0a]',
+      color: 'bg-yellow-400 text-[#0a0a0a]',
     },
     {
       id: 'bookmarks',
       name: 'Bookmarked Questions',
       icon: Bookmark,
-      color: 'bg-acid text-[#0a0a0a]',
+      color: 'bg-orange-500 text-[#0a0a0a]',
     }
   ];
 
@@ -329,11 +329,11 @@ const QuestionBank = () => {
               transition={{ duration: 0.3, ease: 'easeOut' }}
               className="mx-auto mb-12 max-w-2xl text-center"
             >
-              <span className="brut-chip mb-4 bg-pastel-blue">
+              <span className="brut-chip mb-4 bg-fill-ink">
                 Practice & Quiz
               </span>
               <h1 className="font-display text-4xl uppercase tracking-tight text-ink sm:text-5xl">
-                Question <span className="inline-block rotate-[-1deg] bg-electric px-2 text-white shadow-brut-sm">Bank</span>
+                Question <span className="inline-block rotate-[-1deg] bg-orange-400 px-2 text-white shadow-brut-sm">Bank</span>
               </h1>
               <p className="mx-auto mt-4 max-w-xl text-soft">
                 Test your knowledge across various topics.
@@ -418,7 +418,7 @@ const QuestionBank = () => {
                           onClick={() => handleTopicToggle(topic.id)}
                           className={`border-[3px] p-4 text-center transition-all duration-150 ${
                             isSelected
-                              ? 'border-[#0a0a0a] bg-acid text-[#0a0a0a] shadow-brut-sm'
+                              ? 'border-[#0a0a0a] bg-orange-500 text-[#0a0a0a] shadow-brut-sm'
                               : 'border-ink bg-surface hover:bg-surface-soft'
                           }`}
                         >
@@ -454,7 +454,7 @@ const QuestionBank = () => {
                   </div>
                 </div>
 
-                {error && <p className="mb-4 text-center font-bold text-hot-pink">{error}</p>}
+                {error && <p className="mb-4 text-center font-bold text-orange-500">{error}</p>}
 
                 <button
                   onClick={loadTestQuestions}
@@ -480,7 +480,7 @@ const QuestionBank = () => {
           <Navbar darkMode={darkMode} toggleDarkMode={toggleDarkMode} />
           <main className="mx-auto flex w-full max-w-7xl flex-grow items-center justify-center px-4 pb-20 pt-10 sm:pt-14">
             <div className="text-center">
-              <div className="mx-auto mb-4 h-14 w-14 animate-spin border-[3px] border-[#0a0a0a] bg-acid shadow-brut-sm"></div>
+              <div className="mx-auto mb-4 h-14 w-14 animate-spin border-[3px] border-[#0a0a0a] bg-orange-500 shadow-brut-sm"></div>
               <p className="font-mono text-xl font-bold uppercase tracking-wider text-ink">Loading questions...</p>
             </div>
           </main>
@@ -530,21 +530,21 @@ const QuestionBank = () => {
                 <p className="mt-3 mb-8 text-lg text-soft">Here's your performance summary.</p>
 
                 <div className="mb-10 grid grid-cols-1 gap-5 sm:grid-cols-3">
-                  <div className="rotate-[-0.8deg] border-[3px] border-ink bg-pastel-mint p-6 shadow-brut-sm">
+                  <div className="rotate-[-0.8deg] border-[3px] border-ink bg-fill-paper p-6 shadow-brut-sm">
                     <div className="flex items-center justify-center gap-3">
                       <CheckCircle className="text-ink" size={28} />
                       <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-soft">Correct</h3>
                     </div>
                     <p className="mt-2 font-mono text-4xl font-bold text-ink">{score.correct}</p>
                   </div>
-                  <div className="rotate-[0.8deg] border-[3px] border-ink bg-pastel-pink p-6 shadow-brut-sm">
+                  <div className="rotate-[0.8deg] border-[3px] border-ink bg-fill-orange p-6 shadow-brut-sm">
                     <div className="flex items-center justify-center gap-3">
                       <XCircle className="text-ink" size={28} />
                       <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-soft">Incorrect</h3>
                     </div>
                     <p className="mt-2 font-mono text-4xl font-bold text-ink">{score.attempted - score.correct}</p>
                   </div>
-                  <div className="rotate-[-0.8deg] border-[3px] border-ink bg-pastel-blue p-6 shadow-brut-sm">
+                  <div className="rotate-[-0.8deg] border-[3px] border-ink bg-fill-ink p-6 shadow-brut-sm">
                     <div className="flex items-center justify-center gap-3">
                       <Target className="text-ink" size={28} />
                       <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-soft">Accuracy</h3>
@@ -629,7 +629,7 @@ const QuestionBank = () => {
                   onClick={() => toggleBookmark(question.topicId || selectedTopic, question.id)}
                   className={`grid h-9 w-9 place-items-center border-2 transition-all duration-150 ${
                     isBookmarked
-                      ? 'border-[#0a0a0a] bg-cyber-yellow text-[#0a0a0a] shadow-brut-sm'
+                      ? 'border-[#0a0a0a] bg-yellow-400 text-[#0a0a0a] shadow-brut-sm'
                       : 'border-ink bg-surface text-soft hover:text-ink'
                   }`}
                   aria-label={isBookmarked ? 'Remove bookmark' : 'Add bookmark'}
@@ -637,13 +637,13 @@ const QuestionBank = () => {
                   <Bookmark size={18} fill={isBookmarked ? 'currentColor' : 'none'} />
                 </button>
                 {isTestMode && timeLeft !== null ? (
-                  <div className={`flex items-center gap-2 font-mono font-bold ${timeLeft < 60 ? 'text-hot-pink' : 'text-soft'}`}>
+                  <div className={`flex items-center gap-2 font-mono font-bold ${timeLeft < 60 ? 'text-orange-500' : 'text-soft'}`}>
                     <Clock size={18} />
                     <span>{formatTime(timeLeft)}</span>
                   </div>
                 ) : (
                   <div className="text-soft">
-                    Score: <span className="bg-acid px-1 font-bold text-[#0a0a0a]">{score.correct}</span>/
+                    Score: <span className="bg-orange-500 px-1 font-bold text-[#0a0a0a]">{score.correct}</span>/
                     <span className="font-bold text-ink">{score.attempted}</span>
                   </div>
                 )}
@@ -662,10 +662,10 @@ const QuestionBank = () => {
               <span
                 className={`inline-block border-2 border-ink px-4 py-1.5 font-mono text-xs font-bold uppercase tracking-wide text-ink shadow-brut-sm ${
                   question.difficulty === 'easy'
-                    ? 'bg-pastel-mint'
+                    ? 'bg-fill-paper'
                     : question.difficulty === 'medium'
-                    ? 'bg-pastel-yellow'
-                    : 'bg-pastel-pink'
+                    ? 'bg-fill-yellow'
+                    : 'bg-fill-orange'
                 }`}
               >
                 {question.difficulty.toUpperCase()}
@@ -686,12 +686,12 @@ const QuestionBank = () => {
                   className={`cursor-pointer border-[3px] p-5 transition-all duration-150 ${
                     showResult
                       ? index === question.correctAnswer
-                        ? 'border-[#0a0a0a] bg-acid text-[#0a0a0a] shadow-brut-sm'
+                        ? 'border-[#0a0a0a] bg-orange-500 text-[#0a0a0a] shadow-brut-sm'
                         : index === selectedAnswer
-                        ? 'border-[#0a0a0a] bg-hot-pink text-white shadow-brut-sm'
+                        ? 'border-[#0a0a0a] bg-orange-500 text-white shadow-brut-sm'
                         : 'border-ink bg-surface text-soft opacity-60'
                       : selectedAnswer === index
-                      ? 'border-[#0a0a0a] bg-electric text-white shadow-brut-sm'
+                      ? 'border-[#0a0a0a] bg-orange-400 text-white shadow-brut-sm'
                       : 'border-ink bg-surface text-soft hover:bg-surface-soft hover:text-ink'
                   }`}
                 >
@@ -710,8 +710,8 @@ const QuestionBank = () => {
               <div
                 className={`mb-8 border-[3px] border-ink p-6 text-ink shadow-brut-sm ${
                   selectedAnswer === question.correctAnswer
-                    ? 'bg-pastel-mint'
-                    : 'bg-pastel-pink'
+                    ? 'bg-fill-paper'
+                    : 'bg-fill-orange'
                 }`}
               >
                 <p className="mb-3 font-display text-xl uppercase text-ink">

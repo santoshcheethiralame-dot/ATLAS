@@ -23,8 +23,8 @@ const connections = [
 ];
 
 const accent = {
-  fill: 'var(--pastel-blue)',
-  loud: '#3300ff',
+  fill: 'var(--fill-ink)',
+  loud: '#ffd60a',
 };
 
 const SysDesignRoadmap = () => (

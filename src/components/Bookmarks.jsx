@@ -46,22 +46,22 @@ const Bookmarks = () => {
     const roadmapData = {
       'Machine Learning': {
         icon: <Brain className="w-4 h-4" />,
-        color: 'bg-electric text-white border-[#0a0a0a]',
+        color: 'bg-orange-400 text-white border-[#0a0a0a]',
         path: '/machinelearning'
       },
       'Deep Learning': {
         icon: <Zap className="w-4 h-4" />,
-        color: 'bg-hot-pink text-white border-[#0a0a0a]',
+        color: 'bg-orange-500 text-white border-[#0a0a0a]',
         path: '/deeplearning'
       },
       'Generative AI': {
         icon: <Sparkles className="w-4 h-4" />,
-        color: 'bg-cyber-yellow text-[#0a0a0a] border-[#0a0a0a]',
+        color: 'bg-yellow-400 text-[#0a0a0a] border-[#0a0a0a]',
         path: '/genai'
       },
       'Prerequisites': {
         icon: <Book className="w-4 h-4" />,
-        color: 'bg-pastel-mint text-ink border-ink',
+        color: 'bg-fill-paper text-ink border-ink',
         path: '/prerequisites'
       }
     };
@@ -86,7 +86,7 @@ const Bookmarks = () => {
         <title>My Bookmarks | ATLAS</title>
         <meta
           name="description"
-          content="View and manage your bookmarked learning resources across ML, DL, GenAI, and Prerequisites roadmaps."
+          content="Your bookmarked resources across every ATLAS track."
         />
       </Helmet>
 
@@ -108,11 +108,11 @@ const Bookmarks = () => {
           >
             <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-center gap-4">
-                <span className="grid h-12 w-12 shrink-0 place-items-center border-[3px] border-[#0a0a0a] bg-electric text-white shadow-brut-sm">
+                <span className="grid h-12 w-12 shrink-0 place-items-center border-[3px] border-[#0a0a0a] bg-orange-400 text-white shadow-brut-sm">
                   <Bookmark className="h-6 w-6" />
                 </span>
                 <motion.h1 variants={fadeUp} custom={0} className="font-display text-4xl uppercase tracking-tight text-ink sm:text-5xl">
-                  Your <span className="text-hot-pink">Bookmarks</span>
+                  Your <span className="text-orange-500">Bookmarks</span>
                 </motion.h1>
               </div>
               {bookmarks.length > 0 && (
@@ -185,7 +185,7 @@ const Bookmarks = () => {
                       </div>
                       <button
                         onClick={() => removeBookmark(bookmark.bookmarkId)}
-                        className="grid h-9 w-9 place-items-center border-2 border-ink bg-surface text-soft transition-colors duration-150 hover:bg-hot-pink hover:text-white"
+                        className="grid h-9 w-9 place-items-center border-2 border-ink bg-surface text-soft transition-colors duration-150 hover:bg-orange-500 hover:text-white"
                         title="Remove bookmark"
                       >
                         <Trash2 className="h-4 w-4" />
@@ -204,7 +204,7 @@ const Bookmarks = () => {
                           href={bookmark.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 border-2 border-ink bg-pastel-blue px-3 py-2 text-xs font-bold uppercase text-ink shadow-brut-sm transition-transform duration-150 hover:-translate-y-0.5"
+                          className="inline-flex items-center gap-1.5 border-2 border-ink bg-fill-ink px-3 py-2 text-xs font-bold uppercase text-ink shadow-brut-sm transition-transform duration-150 hover:-translate-y-0.5"
                         >
                           <ExternalLink className="h-4 w-4" />
                           Watch Video
@@ -215,7 +215,7 @@ const Bookmarks = () => {
                           href={bookmark.articleLink}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 border-2 border-ink bg-pastel-mint px-3 py-2 text-xs font-bold uppercase text-ink shadow-brut-sm transition-transform duration-150 hover:-translate-y-0.5"
+                          className="inline-flex items-center gap-1.5 border-2 border-ink bg-fill-paper px-3 py-2 text-xs font-bold uppercase text-ink shadow-brut-sm transition-transform duration-150 hover:-translate-y-0.5"
                         >
                           <BookOpen className="h-4 w-4" />
                           Read Article
@@ -225,7 +225,7 @@ const Bookmarks = () => {
 
                     {/* Notes */}
                     {bookmark.notes && (
-                      <div className="mt-3 flex items-start gap-2 border-2 border-ink bg-pastel-yellow p-3">
+                      <div className="mt-3 flex items-start gap-2 border-2 border-ink bg-fill-yellow p-3">
                         <Pin className="mt-0.5 h-4 w-4 shrink-0 text-ink" />
                         <p className="text-sm text-ink">{bookmark.notes}</p>
                       </div>
@@ -241,7 +241,7 @@ const Bookmarks = () => {
               transition={{ delay: 0.1, duration: 0.25 }}
               className="brut-card mx-auto max-w-xl px-6 py-16 text-center"
             >
-              <span className="mx-auto mb-5 grid h-16 w-16 place-items-center border-[3px] border-[#0a0a0a] bg-acid text-[#0a0a0a] shadow-brut-sm">
+              <span className="mx-auto mb-5 grid h-16 w-16 place-items-center border-[3px] border-[#0a0a0a] bg-orange-500 text-[#0a0a0a] shadow-brut-sm">
                 <Bookmark className="h-8 w-8" />
               </span>
               <h3 className="mb-2 font-display text-xl uppercase text-ink">
