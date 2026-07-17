@@ -9,9 +9,14 @@ import BackToTopButton from './BackToTopButton';
 import useDarkMode from './useDarkMode';
 import { useGamification } from '../contexts/GamificationContext';
 
-/* The eight tracks, in the order they're meant to be walked.
+/* The tracks, in the order they're meant to be walked.
    `notes` = how many detailed notes that track has (null = links only). */
 const TRACKS = [
+  {
+    path: '/foundations', name: 'Engineering Foundations', icon: '🐧', notes: 10,
+    blurb: 'Linux, shell, Git, networking, SQL, debugging.',
+    fill: 'var(--pastel-mint)',
+  },
   {
     path: '/prerequisites', name: 'Prerequisites', icon: '📐', notes: null,
     blurb: 'The maths and Python everything else assumes.',
@@ -43,8 +48,13 @@ const TRACKS = [
     fill: 'var(--pastel-blue)',
   },
   {
+    path: '/system-design', name: 'System Design', icon: '🏗️', notes: 10,
+    blurb: 'Scale, failure, distributed systems, the interview.',
+    fill: 'var(--pastel-blue)',
+  },
+  {
     path: '/ml-system-design', name: 'ML System Design', icon: '🎯', notes: 9,
-    blurb: 'Designing real systems, and the interview.',
+    blurb: 'The ML flavour: retrieval, ranking, features.',
     fill: 'var(--pastel-yellow)',
   },
   {
@@ -85,7 +95,7 @@ const HomePage = () => {
               ATLAS
             </h1>
             <p className="mx-auto mt-5 max-w-xl text-lg text-soft">
-              Eight tracks, from the maths up to AI safety — curated resources with{' '}
+              Ten tracks, from Linux and the maths up to AI safety — curated resources with{' '}
               <span className="font-bold text-ink">{TOTAL_NOTES} detailed notes</span> written into them.
             </p>
 
