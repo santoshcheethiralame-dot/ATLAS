@@ -9,6 +9,7 @@ import MLSysDesignRoadmap from './components/MLSysDesignRoadmap';
 import RLRoadmap from './components/RLRoadmap';
 import SysDesignRoadmap from './components/SysDesignRoadmap';
 import FoundationsRoadmap from './components/FoundationsRoadmap';
+import DSARoadmap from './components/DSARoadmap';
 import ResearchPaper from './components/ResearchPaper';
 import HomePage from './components/HomePage';
 import Books from './components/Books';
@@ -38,6 +39,7 @@ const AtlasApp = () => (
 
       {/* Engineering (non-ML) */}
       <Route path="/foundations" element={<FoundationsRoadmap />} />
+      <Route path="/dsa" element={<DSARoadmap />} />
       <Route path="/system-design" element={<SysDesignRoadmap />} />
 
       {/* Tools */}

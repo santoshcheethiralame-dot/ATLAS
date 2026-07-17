@@ -4,7 +4,7 @@ import { Sun, Moon, Menu, X, Waypoints, ChevronDown, Zap, Flame, Command } from 
 import { useGamification } from '../contexts/GamificationContext';
 
 const PRIMARY = [
-  { path: '/prerequisites', label: 'Prereqs' },
+  { path: '/dsa', label: 'DSA' },
   { path: '/machinelearning', label: 'ML' },
   { path: '/deeplearning', label: 'DL' },
   { path: '/genai', label: 'GenAI' },
@@ -13,6 +13,7 @@ const PRIMARY = [
 ];
 
 const SECONDARY = [
+  { path: '/prerequisites', label: 'Prereqs' },
   { path: '/foundations', label: 'Foundations' },
   { path: '/system-design', label: 'System Design' },
   { path: '/ai-safety', label: 'AI Safety' },

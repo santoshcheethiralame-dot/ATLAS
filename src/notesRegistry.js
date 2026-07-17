@@ -42,6 +42,9 @@ const sysByNumber = byNumber(
 const foundationsByNumber = byNumber(
   import.meta.glob('../notes/foundations/*.md', { query: '?raw', import: 'default', eager: true }),
 );
+const dsaByNumber = byNumber(
+  import.meta.glob('../notes/dsa/*.md', { query: '?raw', import: 'default', eager: true }),
+);
 
 // Map each roadmap topic name (exactly as defined in the roadmap component) to
 // its note's number. Adding a new track = add a block like this.
@@ -152,6 +155,21 @@ const NOTE_NUMBER_BY_TOPIC = {
     'SQL Performance & Data Modelling': '09',
     'Debugging & Observability': '10',
   },
+  'DSA': {
+    'The OA & Pattern Recognition': '01',
+    'Arrays & Hashing': '02',
+    'Two Pointers': '03',
+    'Sliding Window': '04',
+    'Stack & Monotonic Stack': '05',
+    'Binary Search': '06',
+    'Linked Lists': '07',
+    'Trees, BSTs & Tries': '08',
+    'Heaps & Priority Queues': '09',
+    'Backtracking': '10',
+    'Graphs': '11',
+    'Dynamic Programming': '12',
+    'Greedy, Intervals & Bit Manipulation': '13',
+  },
 };
 
 const NOTES_BY_TRACK = {
@@ -164,6 +182,7 @@ const NOTES_BY_TRACK = {
   'Reinforcement Learning': rlByNumber,
   'System Design': sysByNumber,
   'Engineering Foundations': foundationsByNumber,
+  'DSA': dsaByNumber,
 };
 
 // Returns the markdown string for a topic, or null if no note exists yet.

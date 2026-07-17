@@ -13,6 +13,11 @@ import { useGamification } from '../contexts/GamificationContext';
    `notes` = how many detailed notes that track has (null = links only). */
 const TRACKS = [
   {
+    path: '/dsa', name: 'DSA Patterns', icon: '⚔️', notes: 13,
+    blurb: 'Seventeen patterns. Read once, then go drill.',
+    fill: 'var(--pastel-pink)',
+  },
+  {
     path: '/foundations', name: 'Engineering Foundations', icon: '🐧', notes: 10,
     blurb: 'Linux, shell, Git, networking, SQL, debugging.',
     fill: 'var(--pastel-mint)',
@@ -95,7 +100,7 @@ const HomePage = () => {
               ATLAS
             </h1>
             <p className="mx-auto mt-5 max-w-xl text-lg text-soft">
-              Ten tracks, from Linux and the maths up to AI safety — curated resources with{' '}
+              Eleven tracks, from DSA and Linux up to AI safety — curated resources with{' '}
               <span className="font-bold text-ink">{TOTAL_NOTES} detailed notes</span> written into them.
             </p>
 
