@@ -1,215 +1,240 @@
 # 04 · Classification Techniques
 
-> Track: Machine Learning · Maps to the "Classification Techniques" section.
-> Predicting **categories**. You'll learn logistic regression (and its sigmoid + log-loss
-> machinery), decision trees (entropy/gini/information-gain), and the evaluation metrics that
-> reveal when plain "accuracy" is lying to you.
+> **Read top to bottom.** Last topic predicted *numbers*; this one predicts *categories* ("spam
+> or not?", "which digit?"). You'll learn logistic regression (and the sigmoid + log-loss machinery
+> behind it), decision trees, and — really importantly — the metrics that reveal when "accuracy" is
+> secretly fooling you. Everything explained plainly.
 
 ---
 
-## 1. Classification vs regression
+## 1. Classification vs Regression
 
-Target `y` is **discrete** — a class label.
-- **Binary** — 2 classes (spam / not-spam, fraud / legit).
-- **Multi-class** — >2 mutually-exclusive classes (digit 0–9).
-- **Multi-label** — each sample can have several labels at once (an image tagged "beach" +
-  "sunset"). Different problem; handled by per-label binary classifiers.
+- **Regression** (last topic) predicts a **number** (house price).
+- **Classification** (this topic) predicts a **category / label** (spam or not-spam).
 
-We usually predict a **probability**, then threshold it into a class.
+Flavours of classification:
+- **Binary** — exactly 2 choices (spam / not-spam; fraud / legit; sick / healthy).
+- **Multi-class** — more than 2, but each example is exactly one (a photo is a cat OR dog OR horse;
+  a digit is 0–9).
+- **Multi-label** — an example can have *several* labels at once (a photo tagged "beach" AND
+  "sunset" AND "friends"). A different, harder setup.
+
+Key idea: classifiers usually don't just say "spam." They output a **probability** (like "87%
+chance of spam"), and then we apply a **threshold** (like "if over 50%, call it spam").
 
 ---
 
 ## 2. Logistic Regression (the foundational classifier)
 
-Despite the name, it's a **classification** algorithm. It's linear regression pushed through
-a squashing function so the output is a probability in (0, 1).
+**Confusing name alert:** despite "regression" in the name, logistic regression is a
+**classification** algorithm. It's basically linear regression with a clever twist that turns its
+output into a probability.
 
-### 2.1 The perceptron trick (intuition warm-up)
-A perceptron draws a line `w·x + b = 0` and classifies by which side a point falls on. Training
-nudges the line toward misclassified points: for a wrong point, `w := w + η·(y − ŷ)·x`. It
-finds *a* separating line if data is linearly separable — but gives only a hard 0/1, no
-probability, and doesn't converge if data isn't separable. Logistic regression fixes both by
-adding a probabilistic output and a smooth cost.
+### 2.1 The warm-up idea: a dividing line
+Picture spam vs not-spam emails plotted as dots. A classifier tries to **draw a boundary line**
+separating the two groups. New email lands on the "spam" side → predict spam. That's the core idea.
+Logistic regression finds a good boundary *and*, crucially, gives a probability of how confident it
+is (not just a hard yes/no).
 
-### 2.2 The sigmoid function
-$$\sigma(z) = \frac{1}{1 + e^{-z}}, \qquad z = w^\top x + b$$
-- Maps any real `z` → (0, 1) → read as `P(y = 1 | x)`.
-- S-shaped: `σ(0) = 0.5`, `σ(+∞) → 1`, `σ(−∞) → 0`.
-- **Handy derivative:** `σ'(z) = σ(z)(1 − σ(z))` — makes the gradients clean.
+### 2.2 The sigmoid function (turning any number into a probability)
+Linear regression outputs any number (−∞ to +∞), but a probability must be between 0 and 1. So we
+squash the linear output through the **sigmoid function**:
+$$\sigma(z) = \frac{1}{1 + e^{-z}} \qquad \text{where } z = w_1x_1 + w_2x_2 + \dots + b$$
+Don't be scared of it. All it does: **take any number `z` and squash it into a value between 0 and
+1**, which we read as a probability. Its shape is an "S":
+- big positive `z` → output near **1** (confident "yes"),
+- big negative `z` → output near **0** (confident "no"),
+- `z = 0` → output exactly **0.5** (totally unsure).
 
-Decision rule: predict class 1 if `σ(z) ≥ 0.5` (i.e. `z ≥ 0`), else class 0. The threshold is
-tunable (§6).
+**The decision rule:** if the probability ≥ 0.5, predict class 1; otherwise class 0. (That 0.5
+threshold is adjustable — see §5.)
 
-### 2.3 Why not squared error? → Log Loss (Binary Cross-Entropy)
-MSE on top of the sigmoid is **non-convex** (many local minima) → bad for GD. Instead derive
-the loss from **Maximum Likelihood Estimation**.
+### 2.3 How it learns: the log-loss cost function
+We need a "how wrong am I?" score to minimize (like MSE was for regression). For classification, we
+use **Log Loss** (also called **Binary Cross-Entropy**):
+$$J = -\frac{1}{n}\sum_{i=1}^{n}\Big[\,y_i \log(p_i) + (1 - y_i)\log(1 - p_i)\,\Big]$$
+That looks scary, so here's what it's actually doing in plain English — it's just two cases glued
+together:
+- **If the true answer is 1** (`yᵢ = 1`): the cost is `−log(pᵢ)`. If the model confidently and
+  correctly says `p ≈ 1`, the cost is ~0 (good!). If it confidently says the *wrong* thing (`p ≈ 0`),
+  the cost shoots up toward infinity (**confident + wrong = heavily punished**).
+- **If the true answer is 0** (`yᵢ = 0`): the mirror image — cost is `−log(1 − pᵢ)`.
 
-For one sample with true label `y ∈ {0,1}` and predicted `p = σ(z)`, the likelihood is
-`p` if `y=1` and `1−p` if `y=0`, compactly:
-$$P(y \mid x) = p^{\,y}(1-p)^{\,1-y}$$
-Maximize the likelihood over all samples = maximize its log = **minimize the negative
-log-likelihood**, giving **Binary Cross-Entropy (BCE) / Log Loss**:
-$$J(w) = -\frac{1}{n}\sum_{i=1}^{n}\Big[\,y_i \log p_i + (1 - y_i)\log(1 - p_i)\,\Big]$$
-- If `y=1`, cost is `−log(p)` → 0 when `p→1`, blows up when `p→0` (confident and wrong is
-  punished hard). Symmetric for `y=0`.
-- This cost **is convex** in `w` → gradient descent finds the global minimum.
+So log-loss rewards being confident *and right*, and brutally punishes being confident *and wrong*.
 
-### 2.4 Gradient (elegant result)
-Because of the sigmoid derivative, the gradient collapses to the *same clean form as linear
-regression*:
-$$\frac{\partial J}{\partial w_j} = \frac{1}{n}\sum_{i=1}^{n}(p_i - y_i)\,x_{ij}$$
-Update: `w := w − α·∇J`. "Error × input", just like OLS — a satisfying unification.
+> **Why not just use MSE like in regression?** Because with the sigmoid, MSE creates a bumpy cost
+> landscape full of little dips ("local minima") where gradient descent gets stuck. Log-loss creates
+> a nice smooth bowl (mathematicians call it "convex") with a single bottom — so gradient descent
+> reliably finds the best answer. *(Where does log-loss come from? It falls out of a principle called
+> "maximum likelihood" — essentially "pick the model that makes the data we actually saw most
+> probable." You don't need the derivation now; just know it's principled, not arbitrary.)*
 
-### 2.5 Non-linear boundaries & hyperparameters
-- **Polynomial features** let logistic regression carve curved boundaries (same trick as
-  polynomial regression) — still linear in the transformed space.
-- Key hyperparameters (scikit-learn `LogisticRegression`):
-  - **`C`** = inverse regularization strength (`C = 1/λ`). Small `C` → strong regularization
-    (simpler boundary); large `C` → fits training data harder. **Scale your features.**
-  - **`penalty`** = `l2` (default), `l1` (sparse), `elasticnet`.
-  - **`solver`** = optimizer (`lbfgs`, `liblinear`, `saga`…); some only support certain penalties.
-  - **`class_weight='balanced'`** — reweight for imbalanced classes (§6).
+### 2.4 How it trains
+Same gradient descent from topic 03 — walk downhill on the log-loss. Beautifully, the update rule
+turns out to be the *same clean form* as linear regression: adjust each weight by `(prediction −
+actual) × feature`. Same engine, different cost function.
 
-### 2.6 Softmax / Multinomial Logistic Regression (multi-class)
-Generalize the sigmoid to `K` classes. For class `k`:
-$$P(y = k \mid x) = \frac{e^{z_k}}{\sum_{j=1}^{K} e^{z_j}}, \qquad z_k = w_k^\top x$$
-- **Softmax** turns `K` scores into a probability distribution (sums to 1).
-- Loss = **Categorical Cross-Entropy** (the multi-class BCE).
-- Predict the class with the highest probability.
-- Alternative for multi-class: **One-vs-Rest (OvR)** — train one binary classifier per class.
+### 2.5 Curved boundaries and settings
+- **Polynomial features:** just like polynomial regression, adding `x²` etc. lets logistic
+  regression draw *curved* boundaries instead of just straight lines.
+- **Important settings (hyperparameters) in scikit-learn:**
+  - **`C`** — controls regularization strength, but *inverted*: **small `C` = strong regularization**
+    (simpler, smoother boundary), large `C` = fits the training data harder. (Remember to scale your
+    features when using it.)
+  - **`penalty`** — `l2` (default), `l1` (also does feature selection), or `elasticnet`.
+  - **`class_weight='balanced'`** — helps when one class is much rarer than the other (see §6).
 
----
-
-## 3. Decision Trees
-
-A flowchart of yes/no questions on features. Each **internal node** splits on a feature
-threshold; each **leaf** gives a prediction. Interpretable, handles non-linearity, needs no
-feature scaling, mixes numeric + categorical.
-
-### 3.1 How a split is chosen (classification)
-At each node, pick the feature+threshold that makes the resulting groups as **pure** (single-
-class) as possible. Purity measured by:
-
-**Entropy** (information theory — disorder):
-$$H = -\sum_{k=1}^{K} p_k \log_2 p_k$$
-- `p_k` = proportion of class `k` in the node. `H=0` when pure (all one class); `H=1` (for
-  binary) when a perfect 50/50 mix (max disorder).
-
-**Gini impurity** (probability of misclassifying a random sample):
-$$G = 1 - \sum_{k=1}^{K} p_k^2$$
-- `G=0` when pure. Similar shape to entropy but no log → **cheaper to compute** → scikit-learn's
-  default. Usually gives near-identical trees.
-
-**Information Gain** = reduction in impurity from a split:
-$$IG = H_{\text{parent}} - \sum_{\text{child } c} \frac{n_c}{n}\,H_c$$
-The tree greedily chooses the split with the **highest information gain** (biggest impurity
-drop), then recurses on each child.
-
-### 3.2 Regression trees
-Same structure, but leaves predict a **number** (the mean of the training targets in that
-leaf), and splits minimize **variance / MSE** instead of entropy/gini:
-$$\text{choose the split minimizing } \sum_{c}\frac{n_c}{n}\,\text{Var}(y_c)$$
-
-### 3.3 Overfitting & hyperparameters
-A fully-grown tree memorizes the training set (each leaf → one sample) → severe overfitting.
-Control complexity (**pruning**) with:
-- **`max_depth`** — cap tree depth (the biggest lever).
-- **`min_samples_split`** — don't split a node with too few samples.
-- **`min_samples_leaf`** — require a minimum in each leaf.
-- **`max_features`** — features considered per split.
-- **`ccp_alpha`** — cost-complexity (post-)pruning strength.
-
-Trees have **high variance** (small data change → very different tree). That instability is
-exactly what **ensembles** (bagging / random forests, topic 09) exploit and fix.
+### 2.6 Multi-class: Softmax
+For more than 2 classes, the sigmoid generalizes to the **softmax function**. Plain English: it takes
+the model's scores for each class and turns them into a set of probabilities that add up to 100%
+(e.g. "70% cat, 20% dog, 10% horse"). You then predict the highest one. (An alternative approach,
+"One-vs-Rest", trains one yes/no classifier per class.)
 
 ---
 
-## 4. Naive Bayes (quick companion classifier)
+## 3. Decision Trees (a flowchart of yes/no questions)
 
-Applies **Bayes' theorem** with a "naive" assumption that features are conditionally
-independent given the class:
-$$P(y \mid x_1,\dots,x_d) \propto P(y)\prod_{j=1}^{d} P(x_j \mid y)$$
-Fast, works surprisingly well for **text classification** (spam, sentiment) despite the
-unrealistic independence assumption. Variants: Gaussian (continuous), Multinomial/Bernoulli
-(counts/binary, e.g. word occurrences).
+A decision tree is exactly what it sounds like: a **flowchart** of questions that leads to an answer.
+"Is age > 30? → Yes → Is income > 50k? → No → predict: won't buy." Super intuitive, and you can
+literally read the logic. Bonus: trees need **no feature scaling** and handle numbers and categories
+together.
 
----
+### 3.1 How does it decide which question to ask? (purity)
+At each step, the tree picks the question (feature + threshold) that best **separates the classes** —
+that makes the resulting groups as "pure" as possible (ideally all-spam or all-not-spam). It measures
+purity two ways:
 
-## 5. Classification Metrics (the important part)
+- **Entropy** — a measure of "disorder/messiness." Plain English: a group that's all one class has
+  entropy 0 (perfectly pure, no mess); a group that's a 50/50 mix has entropy 1 (maximum mess). Formula:
+  $$H = -\sum_{k} p_k \log_2 p_k$$
+  where `pₖ` is the fraction of the group belonging to class `k`. (You rarely compute this by hand.)
+- **Gini impurity** — another purity measure: the chance you'd mislabel a random item if you guessed
+  based on the group's class proportions. 0 = pure. `G = 1 − Σ pₖ²`. It's cheaper to compute than
+  entropy (no logarithms), so it's **scikit-learn's default**, and gives nearly identical trees.
 
-**Accuracy alone is a trap.** With 99% legitimate transactions, a model that predicts "legit"
-always is 99% accurate and 100% useless. Use the confusion matrix.
+**Information Gain** = how much a question *reduces* the messiness. The tree greedily picks the
+question with the **highest information gain** (the biggest purity improvement), then repeats on each
+resulting group.
 
-### 5.1 Confusion matrix (binary)
-|                    | Predicted Positive | Predicted Negative |
-|--------------------|--------------------|--------------------|
-| **Actual Positive** | True Positive (TP) | False Negative (FN) |
-| **Actual Negative** | False Positive (FP) | True Negative (TN) |
+### 3.2 Regression trees (trees that predict numbers)
+Same flowchart idea, but the leaves predict a **number** (the average of the training answers that
+landed in that leaf), and splits are chosen to reduce the **variance/spread** of the numbers rather
+than class-messiness.
 
-- **Type I error = False Positive** — cried wolf (flagged legit as fraud).
-- **Type II error = False Negative** — missed it (let fraud through).
+### 3.3 Trees overfit — how we control them (pruning)
+Left unchecked, a tree keeps asking questions until each leaf holds a single training example —
+essentially memorizing the data (**severe overfitting**). We limit its complexity with settings:
+- **`max_depth`** — cap how many questions deep the tree can go. (The biggest lever.)
+- **`min_samples_split`** — don't split a group that's already small.
+- **`min_samples_leaf`** — require each final group to have at least N examples.
+- **`max_features`** — how many features to consider per split.
 
-### 5.2 The core metrics
-$$\text{Accuracy} = \frac{TP + TN}{TP+TN+FP+FN}$$
-$$\text{Precision} = \frac{TP}{TP + FP} \quad\text{(of those I flagged positive, how many really were?)}$$
-$$\text{Recall (Sensitivity, TPR)} = \frac{TP}{TP + FN} \quad\text{(of all real positives, how many did I catch?)}$$
-$$F_1 = 2\cdot\frac{\text{Precision}\cdot\text{Recall}}{\text{Precision} + \text{Recall}} \quad\text{(harmonic mean — punishes imbalance between the two)}$$
-
-**Precision vs Recall trade-off** — raising the decision threshold raises precision but lowers
-recall, and vice-versa. Which to favour depends on the cost of each error:
-- **Recall matters most** when misses are catastrophic: cancer screening, fraud, security.
-  (Better to false-alarm than to miss.)
-- **Precision matters most** when false alarms are costly: spam (don't trash a real email),
-  recommending an expensive action.
-- **F1** when you need one balanced number, especially on imbalanced data.
-- **Fβ** tilts the balance (`β>1` favours recall, `β<1` favours precision).
-
-### 5.3 Threshold-independent: ROC & PR curves
-- **ROC curve** — TPR (recall) vs FPR (`FP/(FP+TN)`) across all thresholds. **AUC** (area under
-  it) ∈ [0.5, 1]: 0.5 = random, 1 = perfect. Good summary, but **over-optimistic on heavy
-  imbalance**.
-- **Precision-Recall curve** — precision vs recall across thresholds. **Preferred when the
-  positive class is rare** (fraud, disease).
-
-### 5.4 Multi-class averaging
-Compute per-class precision/recall, then average:
-- **macro** — unweighted mean (treats all classes equally; highlights small classes).
-- **weighted** — weighted by class support (accounts for imbalance).
-- **micro** — pool all TP/FP/FN globally (≈ accuracy for single-label).
+> A single tree is **"high variance"** — change the data a little and you get a very different tree.
+> That instability is exactly what the ensemble methods in **topic 09** (Random Forests) exploit and
+> fix by averaging many trees.
 
 ---
 
-## 6. Handling class imbalance (recurring real-world issue)
+## 4. Naive Bayes (a fast bonus classifier)
 
-- **Metric choice** — use precision/recall/F1/PR-AUC, never bare accuracy.
-- **`class_weight='balanced'`** — penalize errors on the minority class more.
-- **Resampling** — oversample minority (**SMOTE** synthesizes new minority points) or
-  undersample majority.
-- **Threshold tuning** — move the 0.5 cutoff to trade precision/recall for your cost structure.
+Based on **Bayes' theorem** (a rule for updating probabilities with evidence), with a "naive"
+simplifying assumption that all features are independent of each other. That assumption is usually
+false, but the method still works surprisingly well — especially for **text classification** (spam
+filters, sentiment analysis) — and it's very fast. Good to have in your toolkit.
 
 ---
 
-## 7. Minimal code
+## 5. Judging a Classifier (this is the crucial part!)
+
+### 5.1 Why "accuracy" can be a dangerous lie
+Suppose 99% of credit-card transactions are legitimate. A lazy model that *always* predicts "legit"
+is **99% accurate** — and 100% useless (it never catches a single fraud!). This is why you can't just
+trust accuracy, especially when classes are imbalanced. We need better tools.
+
+### 5.2 The Confusion Matrix
+A table of the 4 possible outcomes for a binary classifier:
+
+|                     | **Predicted: Positive** | **Predicted: Negative** |
+|---------------------|-------------------------|-------------------------|
+| **Actually Positive** | ✅ True Positive (TP)   | ❌ False Negative (FN)  |
+| **Actually Negative** | ❌ False Positive (FP)  | ✅ True Negative (TN)   |
+
+Two ways to be wrong, and they have names:
+- **False Positive (Type I error)** — a false alarm. You flagged something that was actually fine.
+  (Marked a real email as spam.)
+- **False Negative (Type II error)** — a miss. You let something bad slip through. (Let a spam email
+  into the inbox; missed a real disease.)
+
+### 5.3 The metrics that actually matter
+From those four numbers we compute:
+
+- **Accuracy** = (TP + TN) / everything. "What fraction did I get right overall?" (Misleading on
+  imbalanced data.)
+- **Precision** = TP / (TP + FP). **Plain English:** "Of everything I *flagged* as positive, how much
+  was actually positive?" High precision = few false alarms.
+- **Recall** (a.k.a. sensitivity) = TP / (TP + FN). **Plain English:** "Of all the *actual* positives
+  out there, how many did I catch?" High recall = few misses.
+- **F1 score** = a single number that **balances precision and recall** (specifically their "harmonic
+  mean", which punishes you if either one is bad): `F1 = 2·(P·R)/(P+R)`. Great for imbalanced data.
+
+### 5.4 The precision–recall trade-off (which one do you want?)
+You usually can't max out both — pushing one up drags the other down (by moving that 0.5 threshold).
+Which to prioritize depends on **which mistake is more costly:**
+
+- **Prioritize RECALL** when *missing* a positive is catastrophic:
+  - Cancer screening — better to false-alarm (extra test) than miss a real tumor.
+  - Fraud detection, security threats. *Catch them all, even at the cost of some false alarms.*
+- **Prioritize PRECISION** when a *false alarm* is costly:
+  - Spam filter — don't you dare send an important real email to the spam folder.
+  - Recommending an expensive/risky action. *Only act when you're really sure.*
+- **Use F1** when you need one balanced number and the classes are imbalanced.
+
+### 5.5 Threshold-free scores: ROC-AUC and PR curves
+- **ROC-AUC** — a single number (between 0.5 and 1.0) summarizing performance across *all* possible
+  thresholds. 0.5 = random guessing, 1.0 = perfect. Handy, but **over-optimistic when the positive
+  class is very rare.**
+- **Precision-Recall (PR) curve / PR-AUC** — the better summary **when positives are rare** (fraud,
+  disease). Prefer this over ROC-AUC for heavily imbalanced problems.
+
+### 5.6 Multi-class scoring
+For more than 2 classes, compute precision/recall per class then average them: **macro** (treat all
+classes equally — good for spotlighting rare classes), **weighted** (weight by class size), or
+**micro** (pool everything — roughly equals accuracy).
+
+---
+
+## 6. Handling Imbalanced Classes (a super common real-world issue)
+
+When one class is rare (fraud, disease), do this:
+- **Use the right metrics** — precision/recall/F1/PR-AUC, never bare accuracy.
+- **`class_weight='balanced'`** — tells the model to care more about mistakes on the rare class.
+- **Resampling** — either duplicate/synthesize more of the rare class (**SMOTE** creates realistic
+  synthetic examples) or remove some of the common class.
+- **Tune the threshold** — move it off 0.5 to trade precision for recall based on your needs.
+
+---
+
+## 7. Code
 
 ```python
 from sklearn.linear_model import LogisticRegression
 from sklearn.tree import DecisionTreeClassifier
 from sklearn.preprocessing import StandardScaler
 from sklearn.pipeline import Pipeline
-from sklearn.metrics import (confusion_matrix, classification_report,
-                             roc_auc_score, precision_recall_curve)
+from sklearn.metrics import confusion_matrix, classification_report, roc_auc_score
 
 # Logistic regression needs scaling; trees don't.
 logreg = Pipeline([('scale', StandardScaler()),
                    ('clf', LogisticRegression(C=1.0, class_weight='balanced'))])
 logreg.fit(X_tr, y_tr)
-proba = logreg.predict_proba(X_te)[:, 1]      # probabilities for threshold tuning
-pred  = (proba >= 0.5).astype(int)
+proba = logreg.predict_proba(X_te)[:, 1]     # probabilities (for threshold tuning)
+pred  = (proba >= 0.5).astype(int)           # apply a threshold to get labels
 
-print(confusion_matrix(y_te, pred))
-print(classification_report(y_te, pred))       # precision/recall/F1 per class
+print(confusion_matrix(y_te, pred))          # the 4-cell table
+print(classification_report(y_te, pred))     # precision, recall, F1 per class
 print('ROC-AUC:', roc_auc_score(y_te, proba))
 
+# A decision tree, kept from overfitting with depth/leaf limits:
 tree = DecisionTreeClassifier(max_depth=5, min_samples_leaf=20, criterion='gini')
 tree.fit(X_tr, y_tr)
 ```
@@ -218,49 +243,42 @@ tree.fit(X_tr, y_tr)
 
 ## 8. Key Takeaways
 
-- Classification predicts categories, usually via a **probability + threshold**.
-- **Logistic regression** = linear score → **sigmoid** → probability, trained by minimizing
-  **log-loss (BCE)**, which is derived from **maximum likelihood** and is convex. **Softmax**
-  extends it to multi-class.
-- **Decision trees** split to maximize purity (**entropy/gini → information gain**), are
-  interpretable and scale-free, but **overfit** without depth/leaf limits and are **high
-  variance** (→ ensembles).
-- **Accuracy lies on imbalanced data.** Live in the **confusion matrix**: precision (false
-  alarms), recall (misses), F1 (balance), and pick based on the **cost of each error type**.
-- ROC-AUC summarizes across thresholds; **PR-AUC** is the honest choice when positives are rare.
+- Classification predicts **categories**, usually as a **probability + threshold.**
+- **Logistic regression:** linear score → squashed by the **sigmoid** into a probability → trained by
+  minimizing **log-loss** (which punishes confident-and-wrong hardest, and gives a smooth bowl for
+  gradient descent). **Softmax** extends it to multi-class.
+- **Decision trees:** flowcharts of yes/no questions, choosing splits that maximize **purity**
+  (entropy/gini → information gain). Intuitive and scale-free, but **overfit** without depth limits
+  and are **high-variance** (→ ensembles in topic 09).
+- **Accuracy lies on imbalanced data.** Live in the **confusion matrix**: **precision** (false
+  alarms), **recall** (misses), **F1** (balance). Choose based on **which mistake costs more.**
+- **ROC-AUC** summarizes across thresholds; **PR-AUC** is the honest choice when positives are rare.
 
 ---
 
-## 9. Interview Questions & Exercises
+## 9. Check Your Understanding
 
-**Conceptual / math:**
-1. Why is logistic regression a classifier despite "regression" in the name?
-2. Derive log-loss from maximum likelihood for a single Bernoulli sample.
-3. Why not use MSE with a sigmoid? (Answer with the word "convex".)
-4. Show that the logistic-regression gradient reduces to `(p − y)·x`.
-5. Entropy vs Gini — write both formulas; why is Gini scikit-learn's default?
-6. Define information gain and describe how a tree picks a split.
-7. Precision vs recall: define both, and say which you'd optimize for (a) cancer screening,
-   (b) an email spam filter — justify with the cost of errors.
-8. Your model is 98% accurate on a 98%/2% imbalanced problem. Is it good? What do you check?
-9. When is PR-AUC preferable to ROC-AUC?
-10. What is the F1 score and why the *harmonic* mean rather than arithmetic?
+1. Why is logistic regression a *classifier* even though "regression" is in its name?
+2. In one sentence, what does the sigmoid function do?
+3. Why do we use log-loss instead of MSE for classification? (Hint: the shape of the cost landscape.)
+4. Explain precision and recall in your own words (no formulas).
+5. For each, say whether you'd prioritize precision or recall, and why: (a) a cancer screening test,
+   (b) an email spam filter, (c) airport security scanning.
+6. A model is 98% accurate on a dataset that's 98% one class. Is it good? What do you check instead?
+7. What's the difference between a Type I and a Type II error? Give a real example of each.
+8. When would you report PR-AUC instead of ROC-AUC?
+9. In a decision tree, what does "information gain" measure, and how does the tree use it?
+10. Why does a single decision tree tend to overfit, and name two settings that control it.
 
-**Applied / exercise:**
-- On an imbalanced dataset (e.g. credit-card fraud), train logistic regression; sweep the
-  decision threshold and plot precision & recall vs threshold. Pick a threshold for a stated
-  business rule ("catch ≥90% of fraud") and report the resulting precision.
-- Grow a decision tree to full depth and observe train≈100% / test≪; then tune `max_depth`
-  and `min_samples_leaf` and watch the gap close.
-- Compare `class_weight='balanced'` vs SMOTE oversampling on F1 for the minority class.
-
-**Gotcha checks:**
-- "99% accuracy!" → what's the class balance and the recall on the minority class?
-- "I used logistic regression without scaling and regularization behaves oddly." → scale first.
-- "My single tree is unstable across runs." → expected (high variance); ensemble it.
+**Try it hands-on:**
+- On an imbalanced dataset (e.g. credit-card fraud), train logistic regression, then sweep the
+  decision threshold from 0.1 to 0.9 and plot how precision and recall change. Pick a threshold to
+  satisfy a rule like "catch at least 90% of fraud," and see what precision you get.
+- Grow a decision tree to full depth (watch train accuracy hit ~100% but test lag), then tune
+  `max_depth` and watch the gap close.
 
 ---
 
-### Where this leads next
-→ **05 · Clustering Algorithms** — the unsupervised turn: finding structure with no labels
-(k-means, hierarchical, DBSCAN), plus SVM and k-NN as strong supervised companions.
+### What's next
+→ **05 · Clustering, SVM & k-NN** — the unsupervised turn (finding groups with *no* labels: k-means,
+hierarchical, DBSCAN) plus two powerful supervised companions (SVM and k-NN).

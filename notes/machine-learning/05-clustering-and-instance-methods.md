@@ -1,157 +1,175 @@
 # 05 · Clustering, SVM & k-NN
 
-> Track: Machine Learning · Maps to the "Clustering Algorithms" section (which also bundles
-> **SVM** and **k-NN**). Two threads here: **unsupervised clustering** (k-means, hierarchical,
-> DBSCAN) and two powerful **supervised** companions (SVM with its margin/kernel math, and the
-> lazy learner k-NN).
+> **Read top to bottom.** Two threads here. **Part A** is *unsupervised* clustering — finding
+> natural groups when you have **no labels** (k-means, hierarchical, DBSCAN). **Part B** is two
+> powerful *supervised* companions: **SVM** (a smart boundary-drawer) and **k-NN** (the "ask your
+> neighbours" method). Everything explained plainly with analogies.
 
 ---
 
-# PART A — Clustering (unsupervised)
+# PART A — Clustering (grouping without answers)
 
-Group samples so that points in a cluster are similar and points across clusters are
-different. **No labels.** Uses: customer segmentation, anomaly detection, image compression,
-document grouping.
+**Clustering** = automatically sorting your data into groups where members of a group are similar to
+each other and different from other groups. There are **no labels** — the algorithm discovers the
+groups itself. (Remember the "sort the box of LEGO with no instructions" analogy from topic 01.)
 
-## 1. k-Means
-
-### 1.1 The objective
-Partition `n` points into `k` clusters, minimizing **within-cluster sum of squares (inertia)**:
-$$J = \sum_{i=1}^{k}\sum_{x \in C_i} \lVert x - \mu_i \rVert^2$$
-where `μᵢ` is the centroid (mean) of cluster `Cᵢ`.
-
-### 1.2 Lloyd's algorithm (how it runs)
-1. **Init** — pick `k` initial centroids.
-2. **Assign** — assign each point to its nearest centroid (Euclidean).
-3. **Update** — recompute each centroid as the mean of its assigned points.
-4. **Repeat** 2–3 until assignments stop changing (convergence).
-
-It's coordinate descent on `J` → converges, but only to a **local** minimum (result depends on
-init).
-
-### 1.3 Practical issues & fixes
-- **Choosing k** — you must specify it. Tools:
-  - **Elbow method** — plot inertia vs `k`; pick the "elbow" where the drop flattens.
-  - **Silhouette score** — measures how well-separated clusters are (∈ [−1, 1], higher =
-    better); pick `k` maximizing it.
-- **Bad initialization** → poor local minimum. **k-means++** seeds centroids spread apart
-  (scikit-learn default) → far more reliable.
-- **Must scale features** (Euclidean distance is scale-sensitive).
-- **Assumes spherical, similar-size clusters** → fails on elongated / varied-density / non-
-  convex shapes.
-- Sensitive to outliers (they drag centroids).
+Real uses: grouping customers into segments for marketing, grouping news articles by topic, spotting
+anomalies (things that don't fit any group), compressing images.
 
 ---
 
-## 2. Hierarchical (Agglomerative) Clustering
+## 1. k-Means Clustering (the most popular one)
 
-Build a tree of clusters bottom-up:
-1. Start with each point as its own cluster.
-2. Repeatedly **merge the two closest clusters**.
-3. Continue until one cluster remains → produces a **dendrogram**.
+### 1.1 The idea
+You tell it how many groups you want (`k`), and it finds `k` "centers" and assigns each point to its
+nearest center. Think of it as **placing `k` magnets and letting each data point stick to the closest
+one**, then repeatedly repositioning the magnets to sit in the middle of their stuck points.
 
-**Cut the dendrogram** at a chosen height to get `k` clusters — you can decide `k` *after*
-seeing the structure (advantage over k-means).
+Its goal, stated precisely: put points into `k` clusters so that each point is as close as possible to
+its cluster's center. (The "cost" it minimizes is the total squared distance from points to their
+centers, called **inertia**.)
 
-**Linkage** (how "distance between clusters" is defined) changes results:
-- **Single** — min pairwise distance (can "chain").
-- **Complete** — max pairwise distance (compact clusters).
-- **Average** — mean pairwise distance.
-- **Ward** — merge that minimizes total within-cluster variance (most common; k-means-like).
+### 1.2 How it runs (step by step)
+1. **Pick `k` starting centers** (e.g. randomly).
+2. **Assign** each point to its nearest center.
+3. **Move** each center to the average position of the points assigned to it.
+4. **Repeat** steps 2–3 until the centers stop moving. Done.
 
-Cost is O(n²)–O(n³) → doesn't scale to huge datasets. No need to pre-specify `k`; deterministic.
-
----
-
-## 3. DBSCAN (density-based)
-
-Clusters = **dense regions** separated by sparse regions. Two hyperparameters: **`eps`**
-(neighborhood radius) and **`min_samples`** (density threshold).
-
-Point types:
-- **Core point** — has ≥ `min_samples` points within `eps`.
-- **Border point** — within `eps` of a core point but not itself core.
-- **Noise** — neither → labeled an **outlier**.
-
-Clusters grow by connecting core points and their neighborhoods.
-
-**Strengths:** finds **arbitrary-shaped** clusters, **auto-detects the number of clusters**,
-and **labels outliers** natively. **Weaknesses:** struggles with **varying density**, and is
-sensitive to `eps`/`min_samples` (tune via a k-distance plot). Still needs scaling.
-
-> **When to use which:** k-means = fast, spherical, known-ish k. Hierarchical = want the tree /
-> small data / decide k later. DBSCAN = weird shapes, outliers, unknown k, roughly uniform density.
+### 1.3 The practical stuff you must know
+- **How do you choose `k`?** You have to pick it, which is tricky. Two helpers:
+  - **Elbow method** — run k-means for `k = 1, 2, 3...`, plot the inertia (total tightness) for each,
+    and look for the "elbow" where the curve stops dropping sharply. That bend is a good `k`.
+  - **Silhouette score** — measures how well-separated the clusters are (from −1 to 1; higher is
+    better). Pick the `k` with the highest score.
+- **Bad starting positions** can give bad results. The fix, **k-means++**, spreads the initial centers
+  out smartly. (It's scikit-learn's default — just leave it on.)
+- **You must scale your features first** (it uses distances — see topic 02).
+- **Its weakness:** k-means assumes clusters are round-ish blobs of similar size. It **fails** on
+  stretched, weird, or intertwined shapes, and it gets confused by outliers (they drag centers
+  around).
 
 ---
 
-# PART B — Supervised companions
+## 2. Hierarchical Clustering (building a family tree of groups)
+
+Instead of picking `k` upfront, this builds a **tree** of clusters:
+1. Start with every point as its own tiny cluster.
+2. Repeatedly **merge the two closest clusters.**
+3. Keep going until everything is one big cluster.
+
+The result is a tree diagram called a **dendrogram.** The beauty: you can **"cut" the tree at any
+height afterward** to get however many clusters you want — so you decide `k` *after* seeing the
+structure, not before.
+
+- **"Closest" can be defined a few ways (linkage):** by the nearest pair of points (single), the
+  farthest pair (complete), the average distance (average), or the merge that keeps clusters tightest
+  (**Ward** — the most popular).
+- **Downside:** it's slow on big datasets. Best for smaller data where you want to *see* the structure.
+
+---
+
+## 3. DBSCAN (finding dense blobs and outliers)
+
+DBSCAN groups points by **density** — clusters are crowded regions separated by empty regions. You give
+it two settings: **`eps`** (how close counts as "neighbours") and **`min_samples`** (how many neighbours
+make a "crowd").
+
+It labels every point as one of three types:
+- **Core point** — sits in a crowded area (has `min_samples` neighbours within `eps`).
+- **Border point** — on the edge of a crowd (near a core point but not crowded itself).
+- **Noise / outlier** — out in the empty space, belonging to no cluster.
+
+**Why it's great:**
+- Finds **weirdly-shaped clusters** (crescents, rings) that k-means can't.
+- **Figures out the number of clusters by itself** (no `k` needed).
+- **Automatically labels outliers** — hugely useful for anomaly detection.
+
+**Its weakness:** struggles when different clusters have very different densities, and it's sensitive to
+those two settings. (Still needs scaling.)
+
+> **Which clustering method?** k-means = fast, for round blobs, when you roughly know `k`. Hierarchical
+> = small data, want to see the tree and decide `k` later. DBSCAN = weird shapes, outliers present,
+> unknown number of clusters.
+
+---
+
+# PART B — Two supervised companions
 
 ## 4. Support Vector Machines (SVM)
 
-A classifier that finds the **decision boundary (hyperplane) with the maximum margin** — the
-widest possible "street" between classes. Wider margin → better generalization.
+SVM is a **classifier** (has labels — supervised). Its clever idea: don't just draw *any* boundary
+between two classes — draw the one with the **widest possible gap** on either side.
 
-### 4.1 The margin
-For a hyperplane `w·x + b = 0`, the **margin** is the distance to the nearest points from each
-class. Those nearest points are the **support vectors** — the only points that matter; move any
-other point and the boundary doesn't change.
+### 4.1 The "widest street" idea
+Imagine separating two groups of dots with a road. Lots of roads would separate them, but SVM finds
+the road with the **widest margins** — the most breathing room between the road's edges and the nearest
+dots of each class. A wider gap means the boundary is more robust and generalizes better to new data.
 
-**Hard-margin SVM** (linearly separable): maximize the margin `2/‖w‖` subject to every point
-being correctly classified with room to spare:
-$$\min_{w,b}\ \tfrac{1}{2}\lVert w \rVert^2 \quad\text{s.t.}\quad y_i(w^\top x_i + b) \ge 1\ \ \forall i$$
-Maximizing margin ⇔ minimizing `‖w‖`.
+- The **margin** is that gap (the width of the street).
+- The nearest points that touch the edges of the street are the **support vectors** — and they're the
+  *only* points that matter. Move any other point and the boundary doesn't change. (That's why it's
+  called a *support vector* machine.)
 
-### 4.2 Soft-margin SVM (real, noisy data)
-Allow some violations via slack variables `ξᵢ` and a penalty **`C`**:
-$$\min_{w,b,\xi}\ \tfrac{1}{2}\lVert w \rVert^2 + C\sum_i \xi_i \quad\text{s.t.}\quad y_i(w^\top x_i + b) \ge 1 - \xi_i,\ \ \xi_i \ge 0$$
-- **`C` small** → wider margin, more violations tolerated (more regularization, more bias).
-- **`C` large** → fewer violations, narrower margin (risk of overfitting).
+### 4.2 Hard margin vs soft margin (dealing with messy data)
+- **Hard margin** — demands a perfect separation with no points inside the street. Only works if the
+  data is perfectly separable (rare and fragile).
+- **Soft margin** — the realistic version: allows a few points to sit inside the street or on the wrong
+  side, controlled by a setting **`C`:**
+  - **small `C`** → tolerant of violations → wider street → simpler model (more regularization).
+  - **large `C`** → strict about violations → narrower street → risks overfitting.
 
-### 4.3 Hinge loss (the equivalent unconstrained view)
-$$J = \tfrac{1}{2}\lVert w \rVert^2 + C\sum_i \max\big(0,\ 1 - y_i(w^\top x_i + b)\big)$$
-`max(0, 1 − y·f(x))` = 0 if a point is correctly classified beyond the margin, else grows
-linearly. This is what "hinge loss" means — the SVM's loss function.
+(The "loss function" behind soft-margin SVM is called **hinge loss** — it charges nothing for points
+safely outside the street and charges more the deeper a point intrudes.)
 
-### 4.4 The kernel trick (non-linear boundaries)
-Some data isn't linearly separable. Map it to a higher-dimensional space where it *is*, via
-`φ(x)`. The magic: the SVM's **dual formulation** only ever needs **dot products** `φ(xᵢ)·φ(xⱼ)`,
-which a **kernel** `K(xᵢ, xⱼ)` computes **without ever building `φ` explicitly** — the "trick".
+### 4.3 The kernel trick (drawing curved boundaries)
+What if the two classes can't be separated by a straight line at all? SVM's magic move: imagine
+**lifting the data into a higher dimension** where it *can* be separated by a flat boundary, then the
+boundary looks curved back in the original space.
 
-Common kernels:
-- **Linear** — `K = xᵢ·xⱼ` (no mapping).
-- **Polynomial** — `K = (γ xᵢ·xⱼ + r)^d`.
-- **RBF / Gaussian** — `K = exp(−γ‖xᵢ − xⱼ‖²)` — the default; maps to *infinite* dimensions;
-  `γ` controls reach (large γ → wiggly/overfit, small γ → smooth).
+Here's the clever part — the "trick": SVM never actually computes those extra dimensions (which could be
+infinite and impossible). A **kernel** is a shortcut that gets the same result *as if* it had, but
+cheaply. Common kernels:
+- **Linear** — plain straight boundary.
+- **RBF (Gaussian)** — the popular default, handles complex curved boundaries. It has a setting **`γ`
+  (gamma)**: large `γ` → very wiggly boundary (can overfit), small `γ` → smooth boundary.
 
-Key hyperparameters: **`C`** (regularization) and **`γ`** (kernel width, for RBF). SVMs need
-**scaled features** and don't scale well to very large `n` (training is roughly O(n²)–O(n³)).
+**Key settings:** `C` (how strict) and `γ` (boundary wiggliness, for RBF). SVMs need **scaled features**
+and get slow on very large datasets.
 
 ---
 
 ## 5. k-Nearest Neighbours (k-NN)
 
-The archetypal **instance-based / lazy** learner. No training — just store the data.
+The simplest classifier there is — and the classic **"lazy" / instance-based** learner from topic 01.
 
-**Predict:** for a new point, find the **k closest training points** (by Euclidean/Manhattan
-distance) and:
-- **Classification** → majority vote of their labels.
-- **Regression** → average of their values.
+### 5.1 The idea
+"You are the average of your neighbours." To classify a new point, k-NN looks at the **`k` closest
+training points** and takes a **majority vote** of their labels. That's it — no training, it just
+memorizes the data and looks stuff up at prediction time.
 
-**Choosing k:**
-- small `k` → low bias, high variance (noisy, jagged boundary; `k=1` memorizes).
-- large `k` → smoother boundary, higher bias (can wash out real structure).
-- odd `k` avoids ties in binary classification; tune via cross-validation.
+Example (`k = 5`): a new email's 5 most-similar past emails were spam, spam, spam, not-spam, spam →
+majority is spam → predict spam.
 
-**Must-knows:**
-- **Scale features** (distance is scale-sensitive).
-- **Curse of dimensionality** — in high dimensions everything is roughly equidistant, so
-  "nearest" loses meaning → k-NN degrades. Reduce dimensions first (topic 06).
-- Prediction is **slow** (compares against all training points; speed up with KD-trees/ball-trees).
-- Simple, no assumptions about data shape, naturally multi-class.
+(For *regression*, k-NN instead **averages** the neighbours' numbers.)
+
+### 5.2 Choosing `k`
+- **Small `k`** (like 1) → very sensitive to noise, jagged boundary, easily fooled by one weird
+  neighbour (**overfitting / high variance**).
+- **Large `k`** → smoother, steadier boundary, but can blur real distinctions (**underfitting / high
+  bias**).
+- Use an **odd `k`** for binary problems to avoid tie votes; pick the best `k` with cross-validation
+  (topic 07).
+
+### 5.3 What to watch out for
+- **Scale your features** (it's all about distance).
+- **Slow at prediction time** — it compares the new point to *every* stored point.
+- **The "curse of dimensionality"** — in datasets with *lots* of features, all points end up roughly
+  equally far apart, so "nearest neighbour" loses meaning and k-NN degrades. Reduce dimensions first
+  (topic 06) if you have many features.
 
 ---
 
-## 6. Minimal code
+## 6. Code
 
 ```python
 from sklearn.cluster import KMeans, AgglomerativeClustering, DBSCAN
@@ -160,14 +178,15 @@ from sklearn.neighbors import KNeighborsClassifier
 from sklearn.preprocessing import StandardScaler
 from sklearn.metrics import silhouette_score
 
-Xs = StandardScaler().fit_transform(X)          # scale for all distance-based methods
+Xs = StandardScaler().fit_transform(X)   # scale first for ALL distance-based methods
 
+# --- Clustering (unsupervised: no y) ---
 km = KMeans(n_clusters=4, init='k-means++', n_init=10, random_state=42).fit(Xs)
-print('inertia:', km.inertia_, 'silhouette:', silhouette_score(Xs, km.labels_))
+print('silhouette:', silhouette_score(Xs, km.labels_))
+db = DBSCAN(eps=0.5, min_samples=5).fit(Xs)      # label -1 means "outlier"
 
-db = DBSCAN(eps=0.5, min_samples=5).fit(Xs)     # -1 labels = outliers
-
-svm = SVC(kernel='rbf', C=1.0, gamma='scale').fit(X_tr, y_tr)   # scale X_tr/X_te too
+# --- Supervised (need labels y, and scaled X) ---
+svm = SVC(kernel='rbf', C=1.0, gamma='scale').fit(X_tr, y_tr)
 knn = KNeighborsClassifier(n_neighbors=5).fit(X_tr, y_tr)
 ```
 
@@ -175,48 +194,39 @@ knn = KNeighborsClassifier(n_neighbors=5).fit(X_tr, y_tr)
 
 ## 7. Key Takeaways
 
-- **Clustering** finds structure without labels. **k-means** (fast, spherical, needs `k` +
-  scaling + k-means++), **hierarchical** (dendrogram, decide `k` after, small data),
-  **DBSCAN** (arbitrary shapes, outliers, no `k`, struggles with varying density).
-- Evaluate clusters with **inertia/elbow** and **silhouette** (no ground truth to score against).
-- **SVM** maximizes the **margin**; **soft margin (`C`)** tolerates noise via **hinge loss**;
-  the **kernel trick** (RBF, `γ`) buys non-linear boundaries by computing dot products in a
-  high-D space implicitly. Scale features.
-- **k-NN** is lazy: store data, predict by nearest neighbours. Scale features, choose `k` by CV,
-  beware the **curse of dimensionality**.
+- **Clustering** finds natural groups with **no labels.** **k-means** (fast, round blobs, needs `k`
+  + scaling; use elbow/silhouette to choose `k`), **hierarchical** (builds a tree/dendrogram, decide
+  `k` after, best for small data), **DBSCAN** (density-based: handles weird shapes, finds outliers,
+  no `k` needed).
+- Evaluate clusters with **inertia/elbow** and **silhouette** (there's no answer key to score against).
+- **SVM** draws the boundary with the **widest margin**; **`C`** trades strictness for simplicity; the
+  **kernel trick** (RBF, `γ`) buys curved boundaries cheaply. Scale features.
+- **k-NN** = "ask your `k` nearest neighbours and vote." Lazy, simple, but scale features, tune `k`,
+  and beware the **curse of dimensionality**.
 
 ---
 
-## 8. Interview Questions & Exercises
+## 8. Check Your Understanding
 
-**Conceptual / math:**
-1. Write k-means's objective and its 4-step algorithm. Why can it land in a bad solution, and
-   how does k-means++ help?
-2. Elbow vs silhouette for choosing `k` — how does each work?
-3. When does k-means fail, and would DBSCAN or hierarchical do better? Give a shape example.
-4. What are core / border / noise points in DBSCAN? What do `eps` and `min_samples` control?
-5. What is the SVM margin, and what are support vectors? Why maximize the margin?
-6. Hard vs soft margin — what does `C` trade off? Write the hinge loss.
-7. Explain the kernel trick. Why is it a "trick" (what do we avoid computing)? What does `γ`
-   do in the RBF kernel?
-8. Why is k-NN called "lazy"? How do small vs large `k` sit on the bias–variance spectrum?
-9. Why does k-NN break in high dimensions?
+1. Describe the 4 steps of k-means using the "magnets" analogy.
+2. How do the elbow method and silhouette score help you choose `k`?
+3. Give a cluster shape where k-means fails but DBSCAN succeeds. Why?
+4. What are core, border, and noise points in DBSCAN? What do `eps` and `min_samples` control?
+5. What is the "margin" in an SVM, and what are support vectors? Why prefer the widest margin?
+6. What does the `C` setting trade off in a soft-margin SVM?
+7. Explain the kernel trick in plain English. Why is it called a "trick" — what does it avoid doing?
+8. Why is k-NN called "lazy"? What happens with a very small `k` vs a very large `k`?
+9. Why does k-NN break down when you have hundreds of features?
 
-**Applied / exercise:**
-- Run k-means on the two-moons and blobs datasets; show it succeeds on blobs and fails on
-  moons, then show DBSCAN succeeds on moons.
-- Plot inertia and silhouette vs `k` for a real dataset and reconcile the two suggestions.
-- Train an RBF SVM; grid-search `C` × `γ` and visualize how the decision boundary changes
-  from smooth (small γ) to wiggly/overfit (large γ).
-- Sweep `k` in k-NN and plot train vs validation accuracy to see the bias–variance shift.
-
-**Gotcha checks:**
-- "k-means gave different clusters each run." → local minima / init; use k-means++, `n_init>1`.
-- "I clustered without scaling." → the largest-range feature dominates distance.
-- "My RBF SVM overfits." → `γ` too large and/or `C` too large; regularize.
+**Try it hands-on:**
+- Run k-means on the "two moons" dataset and watch it fail (it cuts the moons wrong); then run DBSCAN
+  and watch it nail the crescent shapes.
+- Plot inertia vs `k` (elbow) and silhouette vs `k` for a real dataset; see if they agree.
+- Train an RBF SVM and grid-search `C` and `γ`; visualize the boundary going from smooth (small γ) to
+  overfit-wiggly (large γ).
 
 ---
 
-### Where this leads next
-→ **06 · Dimensionality Reduction** — fighting the curse of dimensionality itself: PCA (with its
-covariance/eigenvector derivation) to compress features while keeping the signal.
+### What's next
+→ **06 · Dimensionality Reduction** — the cure for that "curse of dimensionality" we just met: PCA, a
+way to shrink many features into a few while keeping the important information.
