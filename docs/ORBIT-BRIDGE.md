@@ -160,11 +160,27 @@ The same export side as ATLAS: walk its progress, emit the same envelope with
 those map onto `StudyTopic.question` / `.answer` and are the more natural fit
 for Orbit's SM-2 than resource links are.
 
-## Open question
+## Decided: the dsa-ledger stays where it is
 
-Whether the **dsa-ledger retires into Orbit** once this lands. Orbit's SM-2 is
-strictly better than the markdown Leitner ladder — but `/dsa-drill` is
-conversational (it grades him, pushes on complexity, asks "what was the
-signal?"), and Orbit can't do that. Likely split: **Orbit owns the schedule,
-the skill owns the grading and writes outcomes back.** That needs a decision,
-not an implementation.
+The earlier plan here was "Orbit owns the schedule, `/dsa-drill` owns the
+grading and writes outcomes back." ⭐ **That isn't implementable.** `/dsa-drill`
+is a Claude Code skill — it reads and writes files. Orbit's data is IndexedDB
+inside a browser. **The skill cannot read or write it.** There is no write-back
+path, and inventing one (a watched export file, a local server) would buy a sync
+problem in exchange for nothing.
+
+So the boundary is drawn by what each loop actually needs:
+
+| | needs | so it lives in |
+|---|---|---|
+| **DSA reps** | a grader — *"was that clean, or did you peek?"*, "can you do it in O(n)?", "what was the signal?" | **the ledger + `/dsa-drill`** (markdown, agent-driven) |
+| **ATLAS/CRUX material** | a scheduler — *"when should this come back?"* | **Orbit** (SM-2, browser) |
+
+⭐ **These aren't the same problem.** Orbit can't judge a solution, and a
+markdown file can't run a forgetting curve across 800 resources. Each tool is
+doing the thing it's actually good at, and the ledger's Leitner ladder being
+cruder than SM-2 doesn't matter for ~100 problems drilled by hand.
+
+**What that means in practice:** don't export DSA to Orbit. The ATLAS `/dsa`
+track exports its *reading* like any other track (those are resources), but the
+**problems** stay in `os\wiki\dsa-ledger.md`. One scheduler per thing; never two.
