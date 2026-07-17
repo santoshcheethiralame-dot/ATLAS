@@ -1,0 +1,75 @@
+const categorizedRLContent = {
+  "Introduction to Reinforcement Learning": [
+    { title: "Reinforcement Learning: An Introduction — Sutton & Barto (FREE BOOK)", url: "http://incompleteideas.net/book/the-book-2nd.html", notes: "NOTE: THE textbook. Free PDF. Chapter 1 is the best introduction to RL that exists." },
+    { title: "David Silver's RL Course (DeepMind/UCL) — lectures", url: "https://www.davidsilver.uk/teaching/", notes: "NOTE: The canonical lecture series. Lecture 1 pairs perfectly with Sutton & Barto ch.1." },
+    { title: "Spinning Up in Deep RL — OpenAI", url: "https://spinningup.openai.com/en/latest/", notes: "NOTE: The best practical on-ramp. Start here if you want to write code." },
+    { title: "Hugging Face Deep RL Course", url: "https://huggingface.co/learn/deep-rl-course/unit0/introduction", notes: "NOTE: Free, hands-on, gets you training agents fast." },
+    { title: "Gymnasium — the standard RL environment API", url: "https://gymnasium.farama.org/", notes: "NOTE: The successor to OpenAI Gym. Every tutorial uses this." },
+  ],
+  "Markov Decision Processes & Bellman Equations": [
+    { title: "Sutton & Barto — Chapter 3: Finite MDPs", url: "http://incompleteideas.net/book/the-book-2nd.html" },
+    { title: "David Silver — Lecture 2: Markov Decision Processes", url: "https://www.davidsilver.uk/teaching/" },
+    { title: "Spinning Up — Key Concepts in RL", url: "https://spinningup.openai.com/en/latest/spinningup/rl_intro.html", notes: "NOTE: States, actions, policies, value functions — crisply defined." },
+    { title: "A (Long) Peek into Reinforcement Learning — Lilian Weng", url: "https://lilianweng.github.io/posts/2018-02-19-rl-overview/", notes: "NOTE: An excellent single-page overview of the whole field's math." },
+    { title: "Bellman equations explained", url: "https://en.wikipedia.org/wiki/Bellman_equation" },
+  ],
+  "Dynamic Programming & Model-Based RL": [
+    { title: "Sutton & Barto — Chapter 4: Dynamic Programming", url: "http://incompleteideas.net/book/the-book-2nd.html" },
+    { title: "David Silver — Lecture 3: Planning by Dynamic Programming", url: "https://www.davidsilver.uk/teaching/" },
+    { title: "Sutton & Barto — Chapter 8: Planning and Learning (Dyna)", url: "http://incompleteideas.net/book/the-book-2nd.html", notes: "NOTE: Where model-based and model-free meet." },
+    { title: "MuZero: Mastering games without knowing the rules (RESEARCH PAPER)", url: "https://arxiv.org/abs/1911.08265", notes: "NOTE: Learns its own model of the world, then plans with it. A landmark." },
+    { title: "Model-Based RL: A Survey (RESEARCH PAPER)", url: "https://arxiv.org/abs/2006.16712" },
+  ],
+  "Monte Carlo & Temporal Difference Learning": [
+    { title: "Sutton & Barto — Chapters 5-6: Monte Carlo & TD Learning", url: "http://incompleteideas.net/book/the-book-2nd.html", notes: "NOTE: Chapter 6 introduces TD — Sutton calls it 'one central idea novel to RL'." },
+    { title: "David Silver — Lecture 4: Model-Free Prediction", url: "https://www.davidsilver.uk/teaching/" },
+    { title: "TD Learning explained", url: "https://en.wikipedia.org/wiki/Temporal_difference_learning" },
+    { title: "Sutton & Barto — Chapter 7: n-step Bootstrapping", url: "http://incompleteideas.net/book/the-book-2nd.html", notes: "NOTE: The bridge between Monte Carlo and TD — TD(λ) and eligibility traces." },
+  ],
+  "Q-Learning & SARSA": [
+    { title: "Sutton & Barto — Chapter 6.4-6.5: Q-learning & SARSA", url: "http://incompleteideas.net/book/the-book-2nd.html" },
+    { title: "David Silver — Lecture 5: Model-Free Control", url: "https://www.davidsilver.uk/teaching/" },
+    { title: "Q-learning tutorial — Hugging Face Deep RL Course (Unit 2)", url: "https://huggingface.co/learn/deep-rl-course/unit2/introduction", notes: "NOTE: Build a tabular Q-learning agent from scratch." },
+    { title: "On-policy vs off-policy explained", url: "https://spinningup.openai.com/en/latest/spinningup/rl_intro2.html", notes: "NOTE: The distinction that organizes the whole field." },
+  ],
+  "Deep Q-Networks (DQN)": [
+    { title: "Human-level control through deep RL — the DQN paper (RESEARCH PAPER)", url: "https://arxiv.org/abs/1312.5602", notes: "NOTE: The paper that started deep RL. Atari from pixels." },
+    { title: "Spinning Up — Deep Q-Learning", url: "https://spinningup.openai.com/en/latest/algorithms/ddpg.html", articleLink: "https://huggingface.co/learn/deep-rl-course/unit3/introduction", articleTitle: "HF Deep RL Course — Deep Q-Learning" },
+    { title: "Rainbow: Combining Improvements in Deep RL (RESEARCH PAPER)", url: "https://arxiv.org/abs/1710.02298", notes: "NOTE: All the DQN tricks, combined and ablated. A great read on what actually matters." },
+    { title: "CleanRL — single-file DQN implementation", url: "https://docs.cleanrl.dev/rl-algorithms/dqn/", notes: "NOTE: Readable, correct, single-file implementations. The best code to learn from." },
+    { title: "Double DQN (RESEARCH PAPER)", url: "https://arxiv.org/abs/1509.06461" },
+  ],
+  "Policy Gradients & Actor-Critic": [
+    { title: "Policy Gradient Algorithms — Lilian Weng", url: "https://lilianweng.github.io/posts/2018-04-08-policy-gradient/", notes: "NOTE: The single best reference on policy gradients anywhere. Bookmark it." },
+    { title: "Deep Reinforcement Learning: Pong from Pixels — Karpathy", url: "http://karpathy.github.io/2016/05/31/rl/", notes: "NOTE: Legendary post. Policy gradients explained with 130 lines of code." },
+    { title: "Spinning Up — Intro to Policy Optimization", url: "https://spinningup.openai.com/en/latest/spinningup/rl_intro3.html", notes: "NOTE: Derives the policy gradient theorem clearly." },
+    { title: "Sutton & Barto — Chapter 13: Policy Gradient Methods", url: "http://incompleteideas.net/book/the-book-2nd.html" },
+    { title: "Asynchronous Methods for Deep RL — A3C (RESEARCH PAPER)", url: "https://arxiv.org/abs/1602.01783" },
+    { title: "Generalized Advantage Estimation — GAE (RESEARCH PAPER)", url: "https://arxiv.org/abs/1506.02438", notes: "NOTE: The bias-variance knob for advantage estimates. Used everywhere, including in RLHF." },
+  ],
+  "PPO & Modern Methods": [
+    { title: "Proximal Policy Optimization — PPO (RESEARCH PAPER)", url: "https://arxiv.org/abs/1707.06347", notes: "NOTE: The workhorse. Powers everything from robotics to RLHF." },
+    { title: "The 37 Implementation Details of PPO", url: "https://iclr-blog-track.github.io/2022/03/25/ppo-implementation-details/", notes: "NOTE: ⭐ Essential. PPO's performance lives in details the paper doesn't mention." },
+    { title: "Trust Region Policy Optimization — TRPO (RESEARCH PAPER)", url: "https://arxiv.org/abs/1502.05477", notes: "NOTE: PPO's principled ancestor." },
+    { title: "Soft Actor-Critic — SAC (RESEARCH PAPER)", url: "https://arxiv.org/abs/1801.01290", notes: "NOTE: The go-to for continuous control. Maximum-entropy RL." },
+    { title: "Stable Baselines3 — reliable RL implementations", url: "https://stable-baselines3.readthedocs.io/", notes: "NOTE: Use these rather than writing your own. Seriously." },
+    { title: "CleanRL — PPO single-file implementation", url: "https://docs.cleanrl.dev/rl-algorithms/ppo/" },
+  ],
+  "Exploration & the Challenges of RL": [
+    { title: "Deep Reinforcement Learning Doesn't Work Yet — Alex Irpan", url: "https://www.alexirpan.com/2018/02/14/rl-hard.html", notes: "NOTE: ⭐ Read this early. The most honest article about RL's failure modes ever written." },
+    { title: "Sutton & Barto — Chapter 2: Multi-armed Bandits", url: "http://incompleteideas.net/book/the-book-2nd.html", notes: "NOTE: Exploration vs exploitation, in its purest form." },
+    { title: "Exploration strategies in Deep RL — Lilian Weng", url: "https://lilianweng.github.io/posts/2020-06-07-exploration-drl/" },
+    { title: "Faulty Reward Functions in the Wild — OpenAI", url: "https://openai.com/research/faulty-reward-functions", notes: "NOTE: The boat-racing agent that spins in circles forever. Reward hacking, illustrated." },
+    { title: "Deep RL that Matters — reproducibility crisis (RESEARCH PAPER)", url: "https://arxiv.org/abs/1709.06560", notes: "NOTE: Why RL results are so hard to reproduce. Sobering and important." },
+  ],
+  "RL for LLMs (RLHF & Beyond)": [
+    { title: "Training language models to follow instructions — InstructGPT (RESEARCH PAPER)", url: "https://arxiv.org/abs/2203.02155", notes: "NOTE: RL's biggest real-world win. PPO applied to language models." },
+    { title: "Illustrating RLHF — Hugging Face", url: "https://huggingface.co/blog/rlhf", notes: "NOTE: The clearest visual explanation of the RLHF pipeline." },
+    { title: "Direct Preference Optimization — DPO (RESEARCH PAPER)", url: "https://arxiv.org/abs/2305.18290", notes: "NOTE: Gets RLHF's result without the RL. Now the common default." },
+    { title: "TRL — Transformer Reinforcement Learning library", url: "https://huggingface.co/docs/trl/", notes: "NOTE: The library for actually doing RLHF/DPO." },
+    { title: "Constitutional AI: Harmlessness from AI Feedback (RESEARCH PAPER)", url: "https://arxiv.org/abs/2212.08073", notes: "NOTE: RLAIF — replace the human feedback with a written constitution." },
+    { title: "The N Implementation Details of RLHF with PPO", url: "https://huggingface.co/blog/the_n_implementation_details_of_rlhf_with_ppo", notes: "NOTE: The PPO-details problem, again, in the RLHF setting." },
+  ],
+};
+
+export default categorizedRLContent;

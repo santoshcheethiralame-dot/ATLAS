@@ -16,6 +16,7 @@ const PRIMARY = [
 const SECONDARY = [
   { path: '/ai-safety', label: 'AI Safety' },
   { path: '/ml-system-design', label: 'Sys Design' },
+  { path: '/reinforcement-learning', label: 'RL' },
   { path: '/bookmarks', label: 'Bookmarks' },
   { path: '/search', label: 'Search' },
   { path: '/books', label: 'Books' },
