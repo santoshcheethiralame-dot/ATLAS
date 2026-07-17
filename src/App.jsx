@@ -1,6 +1,7 @@
 import { Suspense, lazy } from 'react';
 import { BrowserRouter as Router } from 'react-router-dom';
 import { BookmarksProvider } from './contexts/BookmarksContext';
+import { NotesProvider } from './contexts/NotesContext';
 import { GamificationProvider } from './contexts/GamificationContext';
 import { UIModeProvider, useUIMode } from './contexts/UIModeContext';
 import BrutalApp from './BrutalApp';
@@ -34,11 +35,13 @@ const App = () => {
     <UIModeProvider>
       <GamificationProvider>
         <BookmarksProvider>
-          <Router>
-            <div className="min-h-screen">
-              <ModeSwitch />
-            </div>
-          </Router>
+          <NotesProvider>
+            <Router>
+              <div className="min-h-screen">
+                <ModeSwitch />
+              </div>
+            </Router>
+          </NotesProvider>
         </BookmarksProvider>
       </GamificationProvider>
     </UIModeProvider>
