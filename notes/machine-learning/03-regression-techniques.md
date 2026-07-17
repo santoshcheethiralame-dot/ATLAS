@@ -1,280 +1,326 @@
 # 03 · Regression Techniques
 
-> Track: Machine Learning · Maps to the "Regression Techniques" section.
-> Regression is where you meet the **cost function → optimization → regularization** engine
-> that powers a huge fraction of ML (and all of deep learning's training loop). Go slow here.
+> **This is the most math-heavy topic so far — but don't panic.** We'll build every idea slowly,
+> explain every symbol in plain English, and use analogies. This is where you meet the
+> **"cost function → gradient descent → regularization"** engine that powers a huge amount of ML
+> *and* all of deep learning. Worth going slow. Read top to bottom.
 
 ---
 
-## 1. What regression is
+## 1. What is Regression? (the simple version)
 
-Supervised learning where the **target `y` is continuous**. Learn a function `f(X) ≈ y` and
-predict a number: price, temperature, demand. Contrast with classification (discrete class).
+**Regression = predicting a number.** How much will this house sell for? What'll the temperature
+be tomorrow? How many units will we sell?
 
----
-
-## 2. Simple Linear Regression (one feature)
-
-Model a straight line:
-$$\hat{y} = mx + b \quad\text{(often written } \hat{y} = \beta_0 + \beta_1 x)$$
-- `m` (slope) = how much `y` changes per unit `x`.
-- `b` (intercept) = predicted `y` when `x = 0`.
-
-We want the line that best fits the data. "Best" = smallest total error between predictions
-`ŷᵢ` and truth `yᵢ`.
-
-### 2.1 The cost function (MSE)
-Use squared errors (so signs don't cancel and big errors are punished harder):
-$$J(m, b) = \frac{1}{n}\sum_{i=1}^{n}(y_i - \hat{y}_i)^2 = \frac{1}{n}\sum_{i=1}^{n}(y_i - (mx_i + b))^2$$
-This is **Ordinary Least Squares (OLS)** — minimize the sum of squared residuals.
-
-### 2.2 Closed-form solution (derivation)
-Minimize `J` by setting partial derivatives to zero.
-
-∂J/∂b = 0:
-$$\frac{\partial J}{\partial b} = \frac{-2}{n}\sum (y_i - mx_i - b) = 0 \;\Rightarrow\; \sum y_i = m\sum x_i + nb$$
-
-∂J/∂m = 0:
-$$\frac{\partial J}{\partial m} = \frac{-2}{n}\sum x_i(y_i - mx_i - b) = 0$$
-
-Solving these two "normal equations" simultaneously gives the classic closed form:
-$$\boxed{\,m = \frac{\sum (x_i - \bar{x})(y_i - \bar{y})}{\sum (x_i - \bar{x})^2}\,}, \qquad b = \bar{y} - m\bar{x}$$
-Interpretation: slope = covariance(x, y) / variance(x). The line passes through the mean
-point `(x̄, ȳ)`.
+It's a type of **supervised learning** (you have examples with answers), where the answer `y` is a
+**continuous number** (any value, not a category). Contrast with classification, which predicts a
+category — that's the next topic.
 
 ---
 
-## 3. Gradient Descent (the general optimizer)
+## 2. Simple Linear Regression (fitting a straight line)
 
-Closed-form OLS is neat but doesn't scale (matrix inversion is O(features³)) and doesn't
-exist for most models (logistic regression, neural nets). **Gradient descent (GD)** is the
-universal alternative: iteratively step *downhill* on the cost surface.
+Let's start with the simplest case: predict `y` from a single feature `x`. For example, predict a
+house's price from its size.
 
-### 3.1 The idea
-The gradient `∇J` points in the direction of steepest *increase*. To minimize, step in the
-*opposite* direction, scaled by a **learning rate α**:
-$$\theta := \theta - \alpha \,\nabla J(\theta)$$
-For linear regression parameters:
-$$m := m - \alpha \frac{\partial J}{\partial m}, \qquad b := b - \alpha \frac{\partial J}{\partial b}$$
-with (from §2.2)
-$$\frac{\partial J}{\partial m} = \frac{-2}{n}\sum x_i(y_i - \hat{y}_i), \qquad \frac{\partial J}{\partial b} = \frac{-2}{n}\sum (y_i - \hat{y}_i)$$
-Repeat until the cost stops decreasing (convergence).
+The idea: **draw the best straight line through your data points.** A straight line is described by:
+$$\hat{y} = mx + b$$
+(You might also see it written `ŷ = β₀ + β₁x` — same thing, different letters.) Let's decode it:
+- `ŷ` (read "y-hat") = the model's **predicted** value.
+- `x` = the input feature (house size).
+- `m` = the **slope** — how much `y` goes up when `x` goes up by 1. (Price increase per extra sq ft.)
+- `b` = the **intercept** — the predicted `y` when `x` is 0. (Where the line crosses the vertical
+  axis.)
 
-### 3.2 Learning rate α (the key hyperparameter)
-- **Too small** → converges painfully slowly.
-- **Too large** → overshoots, oscillates, or diverges (cost explodes).
-- Practical: watch the **cost-vs-iteration curve**; it should decrease smoothly. Tune α on a
-  log scale (0.001, 0.01, 0.1…). Feature scaling makes GD converge far faster (round bowl vs
-  stretched valley).
+So the whole "learning" here is just: **find the best `m` and `b`** — the line that fits the dots
+best.
 
-For a convex cost (like MSE) GD reaches the **global** minimum. For non-convex costs (neural
-nets) it finds a *local* minimum — usually good enough.
+### 2.1 What does "best" mean? (the cost function)
+"Best" = the line where the predictions are, on average, closest to the real answers. For each data
+point, the **error** (or "residual") is how far off we are: `(real y − predicted y)`.
 
-### 3.3 Batch vs Stochastic vs Mini-batch GD
-The variants differ in **how many samples** are used to compute each gradient step:
+We measure total badness with the **Mean Squared Error (MSE)**:
+$$J(m, b) = \frac{1}{n}\sum_{i=1}^{n}(y_i - \hat{y}_i)^2$$
+Decoding it in plain English: for every data point, take the error, **square it** (so negatives and
+positives don't cancel out, and big mistakes get punished extra hard), add them all up, and divide
+by the number of points `n` to get the average. `J` is the "cost" — how wrong the line is. **We want
+`m` and `b` that make `J` as small as possible.** This approach is called **Ordinary Least Squares
+(OLS)** — "least squares" because we minimize the squared errors.
 
-| Variant | Samples per update | Pros | Cons |
+### 2.2 The exact answer (a formula that just gives you the best line)
+For this simple one-feature case, calculus gives an exact formula for the best `m` and `b` (you set
+the "slope of the cost" to zero to find the bottom of the bowl). You don't need to memorize the
+derivation, but here's the result:
+$$m = \frac{\sum (x_i - \bar{x})(y_i - \bar{y})}{\sum (x_i - \bar{x})^2}, \qquad b = \bar{y} - m\bar{x}$$
+In words: the slope is basically "how much x and y vary together, divided by how much x varies on
+its own," and the line always passes through the average point `(x̄, ȳ)` (the bars mean "average").
+
+This exact formula is neat, but it doesn't work for most bigger/complex models. So we need a more
+general tool — and it's one of the most important ideas in all of ML:
+
+---
+
+## 3. Gradient Descent (the universal "find the bottom" method)
+
+Gradient descent is the workhorse that trains huge numbers of ML and deep learning models. The idea
+is beautifully simple.
+
+### 3.1 The analogy
+Imagine you're standing on a foggy hill and want to reach the lowest point in the valley, but you
+can only see the ground right at your feet. What do you do? **Feel which direction slopes downward,
+take a step that way, and repeat.** Eventually you reach the bottom.
+
+That's gradient descent. The "hill" is the cost function `J` (the landscape of how-wrong-the-model-is
+for different parameter values). You want the lowest point (smallest cost). You can't see the whole
+landscape, but you can feel the *slope* at your current spot and step downhill.
+
+### 3.2 The mechanics
+- The **gradient** (written `∇J`) is just a fancy word for "the slope" — it points in the direction
+  the cost *increases* fastest. So to go *down*, we step in the **opposite** direction.
+- The size of each step is controlled by the **learning rate** `α` (alpha).
+
+The update rule (repeat this over and over):
+$$\theta := \theta - \alpha \cdot \nabla J(\theta)$$
+In words: "new parameter = old parameter − (step size × slope)." Here `θ` (theta) just stands for
+whatever parameters we're adjusting (`m` and `b`). We nudge them downhill, again and again, until
+the cost stops shrinking (we've reached the bottom — "convergence").
+
+### 3.3 The learning rate `α` — the make-or-break setting
+This one number is critical:
+- **Too small** → you take tiny baby steps and take forever to reach the bottom.
+- **Too big** → you take giant leaps, overshoot the valley, and might bounce around or even fly
+  *out* of it (the cost explodes). 
+- **Just right** → smooth, steady descent.
+
+**How to check:** plot the cost after each step. It should smoothly go down. If it's jumping around
+or increasing, your `α` is too big. Tip: scaling your features (topic 02) makes the "valley" nicely
+round instead of a stretched ravine, so gradient descent converges much faster.
+
+### 3.4 Three flavours of gradient descent
+They differ in **how many data points you use to compute each downhill step:**
+
+| Flavour | Points per step | Analogy | Trade-off |
 |---|---|---|---|
-| **Batch GD** | all `n` | stable, smooth path to min | slow/expensive per step; needs all data in memory |
-| **Stochastic GD (SGD)** | 1 (random) | fast updates, escapes shallow local minima, online-capable | noisy, jittery path, never fully settles |
-| **Mini-batch GD** | small batch (e.g. 32) | best of both: fast + reasonably stable, GPU-friendly | extra hyperparameter (batch size) |
+| **Batch GD** | ALL of them | carefully survey the whole hill before each step | very stable but slow; needs all data in memory |
+| **Stochastic GD (SGD)** | just 1 (random) | take a step based on one quick glance | fast but jittery/noisy path |
+| **Mini-batch GD** | a small group (e.g. 32) | glance at a handful before stepping | **best of both** — fast AND fairly stable |
 
-**Mini-batch is the default in practice** (all of deep learning uses it). "Epoch" = one full
-pass over the training data.
+**Mini-batch is what's used in practice** (all of deep learning uses it). One full pass through all
+your training data is called an **epoch**.
 
 ---
 
 ## 4. Multiple Linear Regression (many features)
 
-Generalize to `d` features:
-$$\hat{y} = \beta_0 + \beta_1 x_1 + \beta_2 x_2 + \dots + \beta_d x_d = X\beta$$
-in matrix form, where `X` includes a column of 1s for the intercept.
+Real problems have many features (house price depends on size *and* bedrooms *and* location...). We
+just extend the line into higher dimensions:
+$$\hat{y} = \beta_0 + \beta_1 x_1 + \beta_2 x_2 + \dots + \beta_d x_d$$
+In words: start with a base value `β₀`, then add each feature times its own weight. Each weight `βⱼ`
+says how much that feature pushes the prediction up or down. (Geometrically, instead of a line
+you're now fitting a flat "plane" or "hyperplane" through the data.)
 
-### 4.1 The Normal Equation (closed form)
-Minimizing `J(β) = ‖y − Xβ‖²` gives:
-$$\boxed{\,\hat{\beta} = (X^\top X)^{-1} X^\top y\,}$$
-- Exact, no learning rate, no iterations.
-- But `(XᵀX)⁻¹` is **O(d³)** — impractical for many features — and fails if `XᵀX` is singular
-  (perfectly correlated features / multicollinearity). That's when GD (or regularization) wins.
+### 4.1 The exact-answer shortcut (Normal Equation)
+Just like the simple case had an exact formula, so does this one — the **Normal Equation:**
+$$\hat{\beta} = (X^\top X)^{-1} X^\top y$$
+You don't need to derive it, but know the trade-offs:
+- ✅ Exact answer, no learning rate to tune, no iterations.
+- ❌ It involves "inverting a matrix," which becomes **painfully slow when you have many features**
+  (and can outright fail if some features are perfectly correlated). That's exactly when gradient
+  descent (or regularization, below) wins.
 
-### 4.2 Assumptions of linear regression (worth knowing)
-1. **Linearity** — relationship between X and y is linear.
-2. **Independence** — residuals are independent.
-3. **Homoscedasticity** — constant residual variance across X.
-4. **Normality of residuals** — residuals ~ normal (for inference/CIs).
-5. **No multicollinearity** — features not perfectly correlated (check with VIF).
-Violations don't always break prediction but do break statistical inference and stability.
+### 4.2 What linear regression quietly assumes (good to know)
+Linear regression works best when: the relationship really is roughly linear, the errors are
+independent and have roughly constant spread, and no two features are perfectly correlated. You don't
+need to memorize these now — just know that if results look weird, a broken assumption might be why.
 
 ---
 
-## 5. Polynomial Regression (curves with a linear engine)
+## 5. Polynomial Regression (fitting curves)
 
-Add polynomial terms of the features (`x², x³, …`) and fit a linear model on them:
+What if the data curves and a straight line won't fit? Trick: **add powers of your feature** (`x²`,
+`x³`, ...) as new features, then fit a linear model on them:
 $$\hat{y} = \beta_0 + \beta_1 x + \beta_2 x^2 + \dots + \beta_k x^k$$
-Still **linear in the parameters** (that's why it's "linear regression" under the hood), but
-fits curves. The **degree `k`** is a bias-variance dial:
-- low degree → underfits (too rigid),
-- high degree → overfits (wiggles through every point).
-`PolynomialFeatures(degree=k)` then `LinearRegression`.
+Now the model can bend and curve to fit the data. The **degree `k`** (highest power) controls how
+wiggly it can get — and this is your first taste of a crucial balancing act:
+- **Low degree (like 1)** → too rigid, misses the curve (**underfitting**).
+- **High degree (like 15)** → so wiggly it threads through every single point including the noise
+  (**overfitting**).
+
+Which brings us to the single most important concept in this topic:
 
 ---
 
-## 6. Bias–Variance Trade-off (the heart of it)
+## 6. The Bias–Variance Trade-off (the heart of ML)
 
-Expected test error decomposes:
-$$\text{Error} = \underbrace{\text{Bias}^2}_{\text{wrong assumptions}} + \underbrace{\text{Variance}}_{\text{sensitivity to data}} + \underbrace{\sigma^2}_{\text{irreducible noise}}$$
-- **High bias / underfitting** — model too simple; high error on *both* train and test.
-  (Degree-1 line through curved data.)
-- **High variance / overfitting** — model too complex; low train error, high test error;
-  memorizes noise. (Degree-15 polynomial.)
-- **Sweet spot** — the complexity that minimizes *test* error.
+Remember overfitting vs underfitting from topic 01? Here's the precise version. The error a model
+makes on new data comes from three sources:
 
-Diagnose with a **learning/validation curve**: train and validation error vs complexity.
-Big gap (low train, high val) → variance problem. Both high & close → bias problem.
+$$\text{Total Error} = \text{Bias}^2 + \text{Variance} + \text{Irreducible Noise}$$
 
-Levers: more data (fights variance), simpler/complex model, **regularization** (§7).
+Let's translate each:
+- **Bias** = error from the model being **too simple / making wrong assumptions.** High bias =
+  **underfitting.** The model is bad on *both* training and new data. (A straight line through curvy
+  data.)
+- **Variance** = error from the model being **too sensitive to the exact training data.** High
+  variance = **overfitting.** Great on training data, bad on new data — it memorized noise. (A
+  degree-15 curve.)
+- **Irreducible noise** = randomness in the world you can never predict away. Nothing you can do.
 
----
+**The trade-off:** making a model more complex *lowers bias but raises variance*, and vice versa.
+The art is finding the **sweet spot** — complex enough to catch the pattern, simple enough not to
+memorize noise.
 
-## 7. Regularization (Ridge, Lasso, ElasticNet)
-
-Add a penalty on the size of the coefficients to the cost → discourages complexity → reduces
-overfitting/variance (at the price of a little bias). Requires **scaled features**.
-
-### 7.1 Ridge Regression (L2)
-$$J(\beta) = \underbrace{\sum (y_i - \hat{y}_i)^2}_{\text{OLS}} + \lambda \sum_{j=1}^{d}\beta_j^2$$
-- Penalizes squared coefficients → **shrinks** them toward zero but rarely *exactly* zero.
-- Has a closed form: `β̂ = (XᵀX + λI)⁻¹Xᵀy` — the `+λI` also fixes the singular-matrix problem
-  (handles multicollinearity beautifully).
-- `λ` (alpha) controls strength: `λ=0` → OLS; large `λ` → coefficients → 0 (more bias, less
-  variance). Tune via cross-validation.
-
-### 7.2 Lasso Regression (L1)
-$$J(\beta) = \sum (y_i - \hat{y}_i)^2 + \lambda \sum_{j=1}^{d}|\beta_j|$$
-- Penalizes *absolute* coefficients → drives some coefficients to **exactly zero** →
-  **automatic feature selection** (sparse models).
-- No closed form (|·| isn't differentiable at 0); solved with coordinate descent /
-  sub-gradients.
-
-### 7.3 Why does L1 create sparsity but L2 doesn't? (the classic question)
-Geometric view: minimize OLS loss subject to a constraint region on the coefficients.
-- **L2** constraint region is a **circle/sphere** (`Σβ² ≤ t`). The elliptical loss contours
-  usually touch it at a point with *all* coordinates non-zero (smooth boundary).
-- **L1** constraint region is a **diamond** (`Σ|β| ≤ t`) with sharp **corners on the axes**.
-  The loss contours tend to hit those corners — and a corner *is* a point where some
-  coefficients are exactly 0. Hence sparsity.
-
-Gradient view: L2's gradient of the penalty is `2λβ` → shrinks *proportionally*, so tiny
-coefficients shrink only a tiny bit (never reach 0). L1's sub-gradient is `λ·sign(β)` → a
-*constant* pull toward 0 regardless of size → small coefficients get pushed all the way to 0.
-
-### 7.4 ElasticNet (L1 + L2)
-$$J(\beta) = \sum (y_i - \hat{y}_i)^2 + \lambda_1 \sum |\beta_j| + \lambda_2 \sum \beta_j^2$$
-Combines feature selection (L1) with the stability of L2 (handles correlated feature groups,
-where pure Lasso arbitrarily picks one). Two knobs: overall strength + the L1/L2 mix ratio.
-
-> **Choosing:** Ridge = keep all features but shrink (good when most features matter). Lasso =
-> want a sparse, interpretable subset. ElasticNet = many correlated features / when unsure.
+**How to diagnose which problem you have:** compare training error to validation error.
+- Both high and close together → **high bias** (underfitting). Fix: more complex model, better
+  features.
+- Training error low but validation error much higher (big gap) → **high variance** (overfitting).
+  Fix: more data, a simpler model, or **regularization** ↓.
 
 ---
 
-## 8. Regression Metrics (how to judge a fit)
+## 7. Regularization (the cure for overfitting)
 
-Given predictions `ŷᵢ` vs truth `yᵢ` on the **test** set:
+**The idea:** overfit models tend to have big, wild coefficients that swing hard to fit every point.
+Regularization **adds a penalty for big coefficients** to the cost function, gently forcing the model
+to stay simpler and smoother. This trades a tiny bit of bias for a big drop in variance. (Reminder:
+**scale your features first**, or the penalty is unfair to differently-sized features.)
 
-- **MAE** — Mean Absolute Error: `(1/n)Σ|yᵢ − ŷᵢ|`. Same units as `y`, robust to outliers,
-  intuitive. Doesn't punish large errors extra.
-- **MSE** — Mean Squared Error: `(1/n)Σ(yᵢ − ŷᵢ)²`. Punishes big errors hard (squared);
-  units are squared (harder to interpret); differentiable (nice for optimization).
-- **RMSE** — `√MSE`. Back to `y`'s units *and* still penalizes large errors — the common
-  reporting metric. Sensitive to outliers.
-- **R² (coefficient of determination)** — fraction of variance explained:
-  $$R^2 = 1 - \frac{\sum (y_i - \hat{y}_i)^2}{\sum (y_i - \bar{y})^2} = 1 - \frac{SS_{res}}{SS_{tot}}$$
-  `1` = perfect, `0` = no better than predicting the mean, **negative** = worse than the mean.
-- **Adjusted R²** — R² penalized for the number of features `d`:
-  $$R^2_{adj} = 1 - \frac{(1 - R^2)(n - 1)}{n - d - 1}$$
-  Plain R² *never decreases* when you add features (even useless ones); adjusted R² *drops* if
-  a new feature doesn't earn its keep. Use it when comparing models with different feature counts.
+There are three flavours:
 
-**MAE vs RMSE choice:** outliers you *don't* want to over-weight → MAE. Large errors are
-disproportionately costly → RMSE.
+### 7.1 Ridge Regression (a.k.a. L2 regularization)
+$$J = \underbrace{\sum (y_i - \hat{y}_i)^2}_{\text{normal error}} + \lambda \sum_{j}\beta_j^2$$
+In words: the normal squared-error cost, **plus** a penalty equal to the sum of the *squared*
+coefficients, scaled by `λ` (lambda). 
+- `λ` controls the strength: `λ = 0` is plain regression; big `λ` squeezes coefficients toward zero.
+- Effect: it **shrinks** all coefficients toward zero (making the model gentler) but **rarely makes
+  any exactly zero.** It keeps all features, just tames them.
+- Bonus: it fixes the "perfectly-correlated features" problem the Normal Equation chokes on.
+
+### 7.2 Lasso Regression (a.k.a. L1 regularization)
+$$J = \sum (y_i - \hat{y}_i)^2 + \lambda \sum_{j}|\beta_j|$$
+Almost the same, but the penalty uses the **absolute value** `|βⱼ|` instead of the square. This tiny
+change has a big effect: Lasso drives some coefficients **exactly to zero.** A zero coefficient means
+that feature is completely ignored — so **Lasso automatically does feature selection** for you,
+producing a simpler model that uses only the important features.
+
+### 7.3 Why does Lasso zero-out features but Ridge doesn't? (the classic question)
+Here's the intuition without heavy math:
+- Think of the penalty as pulling each coefficient toward zero.
+- **Ridge's** pull gets *weaker as the coefficient gets smaller* (because the penalty is squared —
+  the slope of `β²` shrinks near zero). So a small coefficient only gets nudged a tiny bit — it
+  approaches zero but never quite arrives.
+- **Lasso's** pull is a *constant strength* no matter how small the coefficient is (the slope of
+  `|β|` is the same everywhere). So it keeps pulling with full force until the coefficient hits
+  **exactly zero** — and then it stays there.
+
+(There's also a famous geometric picture: Lasso's constraint region is a diamond with sharp corners
+*on the axes*, and the solution tends to land on a corner — where some coefficients are exactly zero.
+Ridge's region is a smooth circle with no corners, so it doesn't.)
+
+### 7.4 ElasticNet (the best of both)
+$$J = \sum (y_i - \hat{y}_i)^2 + \lambda_1 \sum |\beta_j| + \lambda_2 \sum \beta_j^2$$
+Just combines Lasso (L1) and Ridge (L2) penalties. You get Lasso's feature-selection *and* Ridge's
+stability. Useful when you have many features, especially correlated ones.
+
+> **Quick guide:** Ridge = keep all features but shrink them (when most features matter). Lasso =
+> want a simple model using only the key features. ElasticNet = many/correlated features, or when
+> unsure.
 
 ---
 
-## 9. Minimal end-to-end code
+## 8. How to Judge a Regression Model (metrics)
+
+After training, you measure how good the predictions `ŷ` are versus the real answers `y` **on the
+test set.** The main metrics:
+
+- **MAE (Mean Absolute Error)** — average of `|real − predicted|`. **Plain English:** "on average,
+  how far off am I?" Same units as your target (e.g. rupees), easy to understand, and it doesn't
+  overreact to outliers.
+- **MSE (Mean Squared Error)** — average of `(real − predicted)²`. Punishes big mistakes much harder
+  (because of the squaring). Downside: its units are squared (rupees², hard to interpret).
+- **RMSE (Root Mean Squared Error)** — the square root of MSE. This brings the units back to normal
+  (rupees) *and* still punishes big errors. **The most commonly reported metric.**
+- **R² (R-squared)** — "how much of the variation did my model explain?" On a scale where:
+  - `1.0` = perfect predictions,
+  - `0.0` = no better than just guessing the average every time,
+  - **negative** = worse than guessing the average (your model is actively bad).
+  $$R^2 = 1 - \frac{\text{your model's squared error}}{\text{error from just guessing the average}}$$
+- **Adjusted R²** — a fixed-up R². Plain R² has a flaw: it *always* goes up when you add more
+  features, even useless random ones. Adjusted R² *penalizes* adding features, so it only rises if a
+  new feature genuinely helps. Use it when comparing models with different numbers of features.
+
+> **MAE vs RMSE — which to report?** If you don't want a few big outlier errors to dominate the
+> score, use **MAE**. If big errors are especially costly and you want to punish them, use **RMSE**.
+
+---
+
+## 9. Putting It Together (code)
 
 ```python
 from sklearn.linear_model import LinearRegression, Ridge, Lasso
 from sklearn.preprocessing import StandardScaler, PolynomialFeatures
 from sklearn.pipeline import Pipeline
-from sklearn.model_selection import train_test_split, cross_val_score
+from sklearn.model_selection import train_test_split
 from sklearn.metrics import mean_squared_error, r2_score
 import numpy as np
 
 X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.2, random_state=42)
 
-# Ridge with scaling + polynomial features, all leak-safe in a pipeline
+# A Ridge model with polynomial features + scaling, all leak-safe inside a pipeline
 model = Pipeline([
-    ('poly', PolynomialFeatures(degree=2)),
-    ('scale', StandardScaler()),
-    ('ridge', Ridge(alpha=1.0)),
+    ('poly',  PolynomialFeatures(degree=2)),   # let it fit curves
+    ('scale', StandardScaler()),               # scale (needed before regularization)
+    ('ridge', Ridge(alpha=1.0)),               # alpha is lambda — the penalty strength
 ])
 model.fit(X_tr, y_tr)
 pred = model.predict(X_te)
-print('RMSE:', np.sqrt(mean_squared_error(y_te, pred)))
-print('R2  :', r2_score(y_te, pred))
-# tune alpha with cross_val_score across a grid, pick the best
+print('RMSE:', np.sqrt(mean_squared_error(y_te, pred)))   # error in the target's units
+print('R2  :', r2_score(y_te, pred))                      # fraction of variance explained
+# You'd then try different alpha values and pick the best using cross-validation (topic 07).
 ```
 
 ---
 
 ## 10. Key Takeaways
 
-- Regression predicts a continuous `y`; the workhorse is the straight line fit by **OLS**
-  (minimizing squared error).
-- **Gradient descent** is the universal minimizer; batch/SGD/mini-batch trade stability for
-  speed; **α (learning rate)** is the make-or-break knob; scale features to help it.
-- The **normal equation** gives an exact solution but scales badly and breaks under
-  multicollinearity.
-- **Polynomial degree** and model complexity ride the **bias–variance trade-off** — the
-  central dial of over/underfitting.
-- **Regularization** tames variance: **Ridge (L2)** shrinks, **Lasso (L1)** zeroes out
-  (feature selection), **ElasticNet** blends. Know *why* L1 → sparsity.
-- Report the metric that fits the cost of errors: **RMSE/MAE** for magnitude, **R²/adjusted
-  R²** for variance explained.
+- Regression predicts a **number**; the basic tool is fitting a **straight line** by minimizing
+  **squared error** (OLS).
+- **Gradient descent** is the universal "walk downhill to the lowest cost" method. The **learning
+  rate** is the make-or-break knob (too big = overshoot, too small = crawl). Batch/SGD/mini-batch
+  trade stability for speed; **mini-batch wins in practice.** Scale features to help it.
+- The **Normal Equation** gives an exact answer but is slow with many features.
+- **Polynomial degree** and model complexity ride the **bias–variance trade-off** — the master dial
+  of under- vs over-fitting.
+- **Regularization** cures overfitting by penalizing big coefficients: **Ridge (L2)** shrinks them,
+  **Lasso (L1)** zeros some out (= automatic feature selection), **ElasticNet** blends both. Know
+  *why* Lasso creates zeros (constant pull vs weakening pull).
+- Report the metric that fits your goal: **RMSE/MAE** for typical error size, **R²/Adjusted R²** for
+  "how much did I explain."
 
 ---
 
-## 11. Interview Questions & Exercises
+## 11. Check Your Understanding
 
-**Conceptual / math:**
-1. Derive the closed-form slope for simple linear regression from the MSE cost.
-2. Why square the errors instead of taking absolute values in OLS? Give one pro and one con.
-3. Write the gradient-descent update rules for `m` and `b`. What happens if α is too large?
-4. Batch vs SGD vs mini-batch — which for a 500GB dataset, and why?
-5. When does the normal equation fail, and what fixes it?
-6. Explain the bias–variance trade-off using a polynomial-degree example.
-7. **Why does Lasso zero out coefficients but Ridge only shrinks them?** (Give both the
-   geometric and the gradient explanation.)
-8. Plain R² vs adjusted R² — why can adding a random feature raise R² but lower adjusted R²?
-9. A model has R² = −0.3 on test. What does that mean, literally?
+1. In `ŷ = mx + b`, what do `m` and `b` mean in plain words?
+2. Why do we *square* the errors in the cost function instead of just adding them up?
+3. Explain gradient descent using the "foggy hill" analogy. What role does the learning rate play?
+4. What happens if the learning rate is too big? Too small?
+5. Batch vs stochastic vs mini-batch GD — which would you use for a giant dataset, and why?
+6. Explain the bias–variance trade-off using polynomial degree (degree 1 vs degree 15).
+7. **Why does Lasso set some coefficients to exactly zero while Ridge only shrinks them?** (Use the
+   "constant pull vs weakening pull" idea.)
+8. Your R² on the test set is −0.2. What does that literally mean about your model?
+9. Why can adding a useless random feature raise plain R² but lower Adjusted R²?
 
-**Applied / exercise:**
-- Implement batch gradient descent for simple linear regression from scratch in NumPy; plot
-  the cost-vs-iteration curve for α ∈ {0.001, 0.01, 0.1, 1.0} and observe convergence vs
-  divergence.
-- On a dataset with 50 features (some irrelevant), fit Ridge and Lasso across a grid of α,
-  plot the coefficient paths, and confirm Lasso drives some to exactly zero.
-- Fit polynomial regression of degrees 1..15; plot train and validation RMSE vs degree and
-  identify the bias and variance regimes.
-
-**Gotcha checks:**
-- "I regularized but didn't scale." → penalty unfairly hits large-scale features; scale first.
-- "R² is high on train." → meaningless without test/CV R²; could be pure overfitting.
-- "Adding features always helped R²." → yes, mechanically; check adjusted R² or CV.
+**Try it hands-on:**
+- Code batch gradient descent for a simple line from scratch in NumPy, and plot the cost after each
+  step for learning rates 0.001, 0.01, 0.1, and 1.0. Watch some converge nicely and others explode.
+- On a dataset with some irrelevant features, fit Ridge and Lasso and print their coefficients.
+  Confirm Lasso sets several to exactly 0 while Ridge just makes them small.
 
 ---
 
-### Where this leads next
-→ **04 · Classification Techniques** — predicting *categories*: logistic regression (and the
-sigmoid/log-loss machinery), decision trees, and the metrics that expose when "accuracy" lies.
+### What's next
+→ **04 · Classification Techniques** — predicting *categories* instead of numbers: logistic
+regression (and the sigmoid/log-loss machinery), decision trees, and the metrics that reveal when
+"accuracy" is secretly lying to you.

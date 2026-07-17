@@ -1,262 +1,350 @@
 # 02 · Data Preprocessing
 
-> Track: Machine Learning · Maps to the "Data Preprocessing" section.
-> This is where 70–80% of a real project's effort goes. Master this and everything
-> downstream gets easier; skip it and the fanciest model still fails.
+> **Read top to bottom.** This is the least glamorous and *most important* topic in the whole
+> track — it's where 70–80% of a real project's time goes. Raw data is always a mess; this is how
+> you clean it up so a model can actually learn from it. Take it slow; every section builds a tool
+> you'll use forever.
 
 ---
 
-## 1. Why preprocessing exists
+## 1. Why we even need this (the big picture)
 
-Raw data is almost never model-ready. Algorithms assume: numeric input, no missing values,
-comparable scales, no leakage, roughly clean signal. Preprocessing is the bridge from
-"messy reality" to "matrix a model can learn from". The mantra: **garbage in → garbage out.**
+Imagine you're teaching someone using a textbook where half the pages are missing, some numbers
+are typos, chapters are in random units (some in miles, some in kilometers), and a few pages are
+in a language they don't read. They'd learn garbage — no matter how smart they are.
 
-Pipeline of this topic:
-`ingest → understand → EDA → clean (missing/outliers) → transform (scale/encode) → assemble reproducibly`
+Raw real-world data is exactly that messy textbook. **Preprocessing is cleaning and organizing it
+so the model can actually learn.** The golden rule from topic 01 applies hard here:
+**garbage in → garbage out.**
 
----
+Here's the journey this topic takes, step by step:
 
-## 2. Ingesting data (getting X into memory)
-
-- **CSV** — `pd.read_csv`. Watch: delimiters, encodings (`utf-8` vs `latin-1`), `na_values`,
-  `dtype`, huge files (`chunksize=` for out-of-core).
-- **JSON** — `pd.read_json` / `pd.json_normalize` for nested structures → flat columns.
-- **SQL** — `pd.read_sql(query, conn)`. Push filtering/joins to the DB; don't pull everything.
-- **APIs** — `requests.get(url).json()` → normalize → DataFrame. Handle pagination, rate
-  limits, auth, retries.
-- **Web scraping** — `requests` + `BeautifulSoup` (or Selenium for JS-rendered pages). Respect
-  robots.txt & terms; scraping is brittle (site changes break it).
-
-Goal: land everything as a **pandas DataFrame** (rows = samples, columns = features).
-
----
-
-## 3. Understanding your data (before you touch it)
-
-First moves on any new DataFrame `df`:
-
-```python
-df.shape           # rows, cols
-df.head(); df.tail()
-df.info()          # dtypes + non-null counts (spot missing + wrong types)
-df.describe()      # numeric summary: mean, std, min, quartiles, max
-df.describe(include='object')  # categorical summary: unique, top, freq
-df.isnull().sum()  # missing per column
-df.duplicated().sum()
-df.nunique()       # cardinality per column
+```
+get the data → understand it → explore it → fix missing values → handle outliers
+           → put everything in the same "units" (scaling) → turn words into numbers (encoding)
+           → package it all so it runs the same way every time
 ```
 
-Classify every column: **numerical** (continuous vs discrete) or **categorical**
-(nominal = unordered like colour; ordinal = ordered like S/M/L). This classification decides
-*how* you encode, scale, and impute it.
+We'll walk through each one.
 
 ---
 
-## 4. Exploratory Data Analysis (EDA)
+## 2. Getting the Data In
 
-Understand distributions and relationships; catch problems; build intuition.
+Data lives in different places. You load it into a **pandas DataFrame** — think of a DataFrame as
+a spreadsheet inside Python (rows and columns you can manipulate with code).
 
-- **Univariate** (one variable):
-  - Numeric → histogram, KDE, boxplot. Read: central tendency, spread, skew, outliers.
-  - Categorical → count/bar plot, value_counts. Read: cardinality, class imbalance.
-- **Bivariate** (two variables):
-  - num–num → scatter plot, correlation.
-  - num–cat → boxplot/violin per category.
-  - cat–cat → crosstab / stacked bar / heatmap.
-- **Multivariate** — pairplot, correlation heatmap, grouped aggregations.
+- **CSV files** (`.csv`) — the most common; a plain text table. `pd.read_csv('file.csv')`.
+  Watch out for: the wrong separator (commas vs semicolons), text encoding issues (weird
+  characters), and huge files that don't fit in memory (load them in chunks).
+- **Excel** — `pd.read_excel(...)`.
+- **JSON** — data in a nested, key-value format (common from web APIs). `pd.read_json(...)` or
+  `pd.json_normalize(...)` to flatten nested bits into columns.
+- **SQL databases** — query a database directly with `pd.read_sql(query, connection)`. Tip: let
+  the database do the filtering (in the query) instead of pulling everything into Python.
+- **APIs** — grab data from a web service. Use the `requests` library to call the API, get JSON
+  back, then turn it into a DataFrame. Watch for: pages of results (pagination), rate limits, and
+  needing an API key.
+- **Web scraping** — extracting data straight from web pages when there's no download or API.
+  Tools: `BeautifulSoup` (for simple pages) or `Selenium` (for pages that load with JavaScript).
+  It's fragile — if the website changes its layout, your scraper breaks. Also: respect the site's
+  rules (robots.txt, terms of service).
 
-**Pandas Profiling / ydata-profiling** auto-generates a full EDA report (distributions,
-correlations, missing, warnings) in one line — great first pass, but never a substitute for
-looking yourself.
-
-**Skewness** matters: many models/tests assume roughly-normal features. Right-skewed
-(long right tail, e.g. income) → consider a transformation (§8). Detect via histogram or
-`df['col'].skew()` (>1 or <-1 is notably skewed).
-
----
-
-## 5. Missing Data — mechanisms, then methods
-
-### 5.1 Why the *mechanism* matters
-How you should handle missingness depends on **why** it's missing:
-
-- **MCAR (Missing Completely At Random):** missingness unrelated to anything. A sensor
-  randomly drops readings. Safest — dropping rows is unbiased (just costs data).
-- **MAR (Missing At Random):** missingness depends on *observed* variables, not the missing
-  value itself. E.g. men skip a survey question more often — depends on *gender* (observed),
-  not on the hidden value. Imputation using other columns works well.
-- **MNAR (Missing Not At Random):** missingness depends on the *unobserved* value itself.
-  High earners refuse to state income. Hardest — the missingness *is* signal; naive
-  imputation biases the model. Sometimes the fact "it was missing" is itself a feature.
-
-> You usually can't *prove* the mechanism, but reasoning about it prevents silently biasing
-> your data.
-
-### 5.2 Deletion methods
-- **Complete Case Analysis (listwise / `dropna`)** — drop any row with a missing value.
-  OK only if data is MCAR *and* you lose a small fraction (rule of thumb <5%). Otherwise
-  you throw away signal and can introduce bias.
-- **Dropping a column** — if a column is mostly missing (e.g. >50–70%) and not critical.
-
-### 5.3 Univariate imputation (fill using only that column)
-**Numerical:**
-- **Mean** — fine if roughly symmetric; sensitive to outliers.
-- **Median** — robust to outliers/skew (preferred default for skewed numerics).
-- **Arbitrary value** (e.g. -999 or 0) — flags "was missing" for tree models; distorts
-  distance-based models.
-- **End-of-distribution** — impute with mean ± 3σ (treat missing as extreme).
-
-**Categorical:**
-- **Mode** (most frequent) — the categorical analogue of mean/median.
-- **"Missing" as its own category** — often best: preserves the information that it was
-  absent (relevant if MNAR).
-
-`sklearn.impute.SimpleImputer(strategy='mean'|'median'|'most_frequent'|'constant')`.
-
-> **Critical leakage rule:** fit the imputer on **train only**, then apply to train *and*
-> test. If you compute the mean over the whole dataset before splitting, test information
-> leaks into training and your evaluation is optimistic. This applies to *every* fitted
-> transformer (scalers, encoders, PCA…).
-
-### 5.4 Missing indicator
-Add a boolean column `col_missing` (1 if the original was missing) *alongside* the imputed
-value. Lets the model learn whether "missingness itself" is predictive (crucial for MNAR).
-`SimpleImputer(add_indicator=True)`.
-
-### 5.5 Multivariate imputation (fill using *other* columns)
-- **KNN Imputer** — impute a missing value from the *k nearest rows* (by the non-missing
-  features), using their average. Captures relationships between features; slower, needs
-  scaling, struggles in high dimensions.
-- **MICE (Iterative Imputer)** — *Multivariate Imputation by Chained Equations*. Model each
-  column-with-missing as a regression on all the others, iterate until values stabilize:
-  1. Start by mean-imputing all missing.
-  2. For each feature with missing values: set its imputed cells back to missing, train a
-     regressor on the rows where it's known using the other features, predict the missing.
-  3. Cycle through all features repeatedly (each "iteration") until convergence.
-  Most principled univariate-free method; more compute; assumes MAR.
+Whatever the source, the goal is the same: get it into a tidy DataFrame where **rows = examples**
+and **columns = features.**
 
 ---
 
-## 6. Outliers
+## 3. Understanding Your Data (look before you leap)
 
-Points far from the bulk of the data. Can be genuine (a real billionaire) or errors (a typo
-adding a zero). They wreck mean-based stats, distance metrics, and linear models.
+Before changing *anything*, get to know your data. These are the first commands you run on any
+new dataset `df`:
 
-**Detection:**
-- **Z-score** — `|z| = |(x − μ)/σ| > 3` flags outliers. Assumes ~normal.
-- **IQR method** — outside `[Q1 − 1.5·IQR, Q3 + 1.5·IQR]`, where `IQR = Q3 − Q1`. Robust,
-  distribution-free; this is what a boxplot's whiskers draw.
-- **Percentile / winsorizing** — cap below 1st and above 99th percentile.
+```python
+df.shape            # how many rows and columns?
+df.head()           # peek at the first 5 rows
+df.info()           # column names, their data types, and how many values are missing
+df.describe()       # for number columns: min, max, average, spread, etc.
+df.describe(include='object')   # for text/category columns: how many unique values, most common
+df.isnull().sum()   # count missing values in each column
+df.duplicated().sum()   # how many duplicate rows?
+df.nunique()        # how many unique values per column
+```
 
-**Handling:** remove (if error and rare), **cap/clip** (winsorize), or transform (§8 log
-compresses tails). Never blindly delete — an "outlier" can be the most important signal
-(fraud, disease).
+As you look, **sort every column into a type** — this decides how you'll treat it later:
+
+- **Numerical** — actual numbers.
+  - *Continuous:* can be any value (height, price, temperature).
+  - *Discrete:* whole-number counts (number of kids, number of purchases).
+- **Categorical** — labels/categories.
+  - *Nominal:* categories with **no order** (color: red/green/blue; city names).
+  - *Ordinal:* categories **with an order** (size: Small < Medium < Large; ratings: bad < ok < good).
+
+This "num vs cat, nominal vs ordinal" labelling matters a lot — it decides how you fill missing
+values, how you convert to numbers, and whether you need to scale.
 
 ---
 
-## 7. Feature Scaling
+## 4. Exploring Your Data (EDA)
 
-Put features on comparable ranges. **Essential** for distance- and gradient-based models
-(k-NN, SVM, k-means, PCA, neural nets, any regularized linear model). **Not needed** for
-tree-based models (splits are scale-invariant).
+**EDA = Exploratory Data Analysis** — using charts and summaries to *understand* your data and
+*spot problems* before modeling. There are three levels:
 
-### 7.1 Standardization (Z-score normalization)
+**Univariate — looking at ONE column at a time:**
+- For numbers: a **histogram** (shows the shape/spread of values) or a **boxplot** (great for
+  spotting outliers). You're asking: where do most values sit? Is it lopsided? Any weird extremes?
+- For categories: a **bar chart** or `value_counts()`. You're asking: how many categories are
+  there? Is one category way more common than others (imbalance)?
+
+**Bivariate — looking at TWO columns together:**
+- number vs number → a **scatter plot** (do they rise/fall together?).
+- number vs category → a **boxplot per category** (does price differ by city?).
+- category vs category → a **crosstab** or heatmap.
+
+**Multivariate — many columns at once:**
+- A **correlation heatmap** shows which numeric columns move together.
+- A **pairplot** shows scatter plots for every pair.
+
+> **Shortcut:** the library **ydata-profiling** (formerly "pandas profiling") generates a full EDA
+> report — every distribution, correlation, and warning — in a single line of code. Use it for a
+> fast first look, but never skip looking at the data yourself; automated reports miss context.
+
+**One concept worth knowing now — skewness.** A distribution is "skewed" if it's lopsided with a
+long tail on one side. Income is a classic example: most people earn modest amounts, but a few
+earn enormous amounts, creating a long tail to the right (**right-skewed**). Many models prefer
+roughly symmetric (bell-shaped) data, so we sometimes *transform* skewed columns (§8) to
+straighten them out.
+
+---
+
+## 5. Handling Missing Data (the most common headache)
+
+Missing values are everywhere (blank survey answers, sensor glitches). You have to deal with them
+because most algorithms crash on blanks. But *how* you deal with them depends on *why* they're
+missing.
+
+### 5.1 First, think about WHY it's missing (this changes your strategy)
+There are three "mechanisms," and yes the names are jargony, but the idea behind each is simple:
+
+- **MCAR — Missing Completely At Random.** The blanks have no rhyme or reason. A sensor randomly
+  dropped some readings. This is the "nice" case — safe to just drop those rows if there aren't
+  many.
+
+- **MAR — Missing At Random.** The blanks depend on **something you *can* see** in the data.
+  Example: men skip a certain survey question more often. The missingness depends on *gender*
+  (which you can see), not on the hidden answer itself. You can cleverly fill these in using the
+  other columns.
+
+- **MNAR — Missing Not At Random.** The blanks depend on **the hidden value itself.** Example:
+  very high earners refuse to state their income. Here the *fact that it's missing* is itself a
+  clue (it hints "probably high income"). This is the hardest case — naively filling it in biases
+  your data.
+
+> You usually can't *prove* which one you have, but thinking about it stops you from doing
+> something silly, like filling in "probably high" incomes with the average.
+
+### 5.2 Option A — Just delete
+- **Drop the rows** with missing values (`df.dropna()`). Fine **only if** the data is MCAR *and*
+  you're losing just a small slice (rule of thumb: under ~5%). Otherwise you throw away useful
+  information and can bias your data.
+- **Drop the whole column** if it's *mostly* empty (say, more than 50–70% missing) and not
+  critical.
+
+### 5.3 Option B — Fill it in ("imputation") using just that column
+Fill blanks with a sensible stand-in computed from the same column:
+
+**For number columns:**
+- **Mean (average)** — okay if the column is fairly symmetric. But the mean gets dragged around by
+  outliers.
+- **Median (middle value)** — **the safer default**, because it ignores extreme outliers. Use this
+  when the column is skewed or has outliers.
+- **A fixed value** (like 0 or -999) — sometimes used to literally flag "this was missing."
+
+**For category columns:**
+- **Mode (most common category)** — the categorical version of mean/median.
+- **A new "Missing" category** — often the *best* choice, because it preserves the information that
+  the value was absent (important if it's MNAR!).
+
+The tool: `SimpleImputer(strategy='mean' | 'median' | 'most_frequent' | 'constant')`.
+
+> ### ⚠️ The single most important rule in this whole topic — read it twice.
+> When you calculate the fill value (like the mean), calculate it from the **training data ONLY**,
+> then apply it to both training and test data. If you compute the mean over the *entire* dataset
+> before splitting, information from your test data secretly "leaks" into training, and your
+> results will look better than they really are — then fail in the real world. This is called
+> **data leakage**, and it applies to *everything* you "fit" (imputers, scalers, encoders...).
+> We'll come back to it in §12 because it's *that* important.
+
+### 5.4 Adding a "was it missing?" flag
+Sometimes *the fact that a value was missing* is itself useful information. So alongside filling
+the value, you can add a new column: `1` if the original was missing, `0` if not. Now the model
+can learn "hey, when this was blank, the answer tends to be X." (`SimpleImputer(add_indicator=True)`.)
+
+### 5.5 Option C — Smarter filling using OTHER columns
+Instead of using just one column, use the relationships between columns:
+
+- **KNN Imputer** — to fill a blank, it finds the **most similar rows** (based on the columns that
+  *aren't* missing) and uses their average. Like asking "what do the most similar people have here?"
+  More accurate, but slower and needs scaled data.
+
+- **MICE / Iterative Imputer** — the fanciest. In plain terms: it treats each column-with-blanks as
+  a mini prediction problem, using all the *other* columns to predict the missing values, and it
+  loops this process repeatedly until the guesses settle down. The most principled method, but the
+  most compute-heavy.
+
+---
+
+## 6. Handling Outliers
+
+An **outlier** is a value far away from the rest. Could be real (an actual billionaire in an
+income column) or an error (someone typed an extra zero). Outliers can wreck averages and confuse
+many models.
+
+**How to detect them:**
+- **Z-score method** — measures how many "standard deviations" a point is from the mean. A common
+  cutoff: more than 3 away = outlier. Formula (each symbol explained): `z = (x − μ) / σ`, where
+  `x` is the value, `μ` (mu) is the column's mean, and `σ` (sigma) is its standard deviation
+  (a measure of spread). Assumes a roughly bell-shaped column.
+- **IQR method** — more robust, no bell-shape assumption. `IQR = Q3 − Q1` (the range covering the
+  middle 50% of your data, where Q1 and Q3 are the 25th and 75th percentiles). Anything below
+  `Q1 − 1.5×IQR` or above `Q3 + 1.5×IQR` is flagged. This is exactly what a boxplot's "whiskers"
+  draw.
+
+**What to do with them:**
+- **Remove** them (only if they're clearly errors and rare).
+- **Cap them** (a.k.a. "winsorize") — squash extreme values down to a reasonable limit (e.g. set
+  anything above the 99th percentile equal to the 99th percentile).
+- **Transform** the column (§8 — a log transform squishes big values down).
+
+> ⚠️ Don't blindly delete outliers. Sometimes the outlier is the *most important* data point —
+> the fraud, the disease, the earthquake. Investigate before you delete.
+
+---
+
+## 7. Feature Scaling (putting everything in the same units)
+
+**The problem:** imagine a dataset with `age` (values like 25, 40, 60) and `salary` (values like
+30,000, 80,000). Some models measure "distance" between data points, and salary's huge numbers
+would completely drown out age — not because salary matters more, but just because its numbers are
+bigger. Unfair!
+
+**The fix:** scale features so they're on comparable ranges.
+
+**When you MUST scale:** distance-based and gradient-based models — **k-NN, SVM, k-means, PCA,
+neural networks, and any regularized linear model.**
+**When you can skip it:** **tree-based models** (decision trees, random forests) — they split on
+"is age > 30?" one column at a time, so the scale doesn't matter to them.
+
+The main methods (each formula explained in words):
+
+### Standardization (the go-to default)
 $$x' = \frac{x - \mu}{\sigma}$$
-Result: mean 0, std 1 (not bounded). Best default; robust to varied ranges; assumes roughly
-Gaussian-ish. `StandardScaler`.
+**In plain English:** subtract the column's average, then divide by its spread. Result: the column
+now has an average of 0 and a spread of 1. Values aren't squeezed into a fixed range, but they're
+all comparable. Tool: `StandardScaler`. **Use this by default.**
 
-### 7.2 Normalization (Min-Max scaling)
+### Normalization (Min-Max scaling)
 $$x' = \frac{x - x_{min}}{x_{max} - x_{min}}$$
-Result: bounded to [0, 1]. Good when you need a fixed range (e.g. image pixels, some NN
-inputs). **Very sensitive to outliers** (one extreme value squashes everything else).
-`MinMaxScaler`.
+**In plain English:** rescale so the smallest value becomes 0 and the largest becomes 1, everything
+else in between. Result: everything sits in the range [0, 1]. Good when you need a fixed range
+(e.g. image pixels, some neural nets). **Weakness:** one crazy outlier stretches the range and
+squashes everything else. Tool: `MinMaxScaler`.
 
-### 7.3 Robust scaling
+### Robust scaling (when you have outliers)
 $$x' = \frac{x - \text{median}}{IQR}$$
-Uses median & IQR → **robust to outliers**. Use when outliers are present and you can't
-remove them. `RobustScaler`.
+**In plain English:** like standardization, but uses the median and IQR (which ignore outliers)
+instead of mean and standard deviation (which don't). Use when outliers are present and you can't
+remove them. Tool: `RobustScaler`.
 
-### 7.4 MaxAbs scaling
-$$x' = \frac{x}{|x|_{max}}$$
-Scales to [-1, 1], preserves sparsity (doesn't shift zeros) → good for sparse data.
-`MaxAbsScaler`.
-
-> Same leakage rule as imputation: **`scaler.fit(X_train)`**, then `transform` both train and
-> test. Never fit on the full dataset.
+> ⚠️ Same leakage rule as before: **fit the scaler on the training data only**, then apply it to
+> test data. Never fit on the full dataset.
 
 ---
 
-## 8. Mathematical transformations (fixing skew / non-linearity)
+## 8. Mathematical Transformations (fixing lopsided data)
 
-Reshape a feature's distribution toward normal or linearize a relationship.
+Sometimes a column is badly skewed (that long-tail problem from §4), and many models handle
+symmetric, bell-shaped data much better. Transformations reshape the data:
 
-- **Log transform** `x' = log(x)` (or `log1p` for zeros) — compresses right-skew (income,
-  population, prices). Requires x > 0.
-- **Reciprocal** `1/x`, **square-root** `√x`, **square** `x²` — various skew fixes.
-- **Power Transform** — algorithmically finds the best power λ to make data Gaussian:
-  - **Box-Cox:** requires **strictly positive** data.
-    $$x^{(\lambda)} = \begin{cases}\dfrac{x^\lambda - 1}{\lambda}, & \lambda \neq 0 \\ \ln x, & \lambda = 0\end{cases}$$
-  - **Yeo-Johnson:** a Box-Cox generalization that **handles zero and negative** values.
-    Prefer it when data isn't strictly positive.
-  `PowerTransformer(method='yeo-johnson')`. Verify with a Q-Q plot / histogram after.
-- **Function Transformer** — apply any custom function in a pipeline
-  (`FunctionTransformer(np.log1p)`).
+- **Log transform** — `x' = log(x)`. Compresses a long right tail dramatically. Great for things
+  like income, prices, population. (Needs positive values; use `log1p` which handles zeros.)
+- **Square root / Reciprocal / Square** — milder reshaping tools for various situations.
+- **Power Transform** — instead of you guessing which transform to use, this *automatically* finds
+  the best "power" to make the column look bell-shaped. Two versions:
+  - **Box-Cox** — only works on **strictly positive** data.
+  - **Yeo-Johnson** — an upgraded Box-Cox that **also handles zeros and negative numbers.** Prefer
+    this one when your data isn't all positive.
+  Tool: `PowerTransformer(method='yeo-johnson')`.
 
-**Why bother:** linear models, and anything assuming normality/homoscedasticity, behave far
-better on symmetric features; it can straighten curved relationships into linear ones.
-
----
-
-## 9. Binning / Discretization & Binarization
-
-- **Binning (discretization):** convert a continuous feature into categorical bins.
-  - **Uniform** — equal-width bins.
-  - **Quantile** — equal-frequency bins (each bin has ~same count).
-  - **K-means** — bins found by 1-D clustering.
-  Uses: tame outliers, capture non-linear effects for linear models, create interpretable
-  buckets (age → child/adult/senior). `KBinsDiscretizer`.
-- **Binarization:** threshold a numeric into 0/1 (e.g. `num_purchases > 0 → is_buyer`).
-  `Binarizer(threshold=...)`.
+**Why bother?** Linear models and anything assuming "normal" (bell-shaped) data behave much better
+on symmetric columns. You can check the result with a histogram (did it become more bell-shaped?).
 
 ---
 
-## 10. Encoding categorical variables
+## 9. Binning and Binarization
 
-Models need numbers. How you encode depends on nominal vs ordinal.
-
-### 10.1 Ordinal Encoding
-Map ordered categories to ordered integers (`Low=0, Med=1, High=2`). Use **only** when
-order is meaningful. `OrdinalEncoder`.
-
-### 10.2 Label Encoding
-Integer per class — but meant specifically for the **target** `y`, not features (it invents
-a fake order the model may misread). `LabelEncoder`.
-
-### 10.3 One-Hot Encoding (OHE)
-One binary column per category → no fake order. The default for **nominal** features.
-`OneHotEncoder` or `pd.get_dummies`.
-- **Dummy variable trap:** perfectly correlated columns (sum to 1). Drop one category
-  (`drop='first'`) for linear models that need full-rank inputs.
-- **High cardinality** (e.g. 10k zip codes) → OHE explodes dimensionality. Alternatives:
-  group rare categories into "Other", frequency/target encoding, or embeddings.
-
-### 10.4 Handling date/time
-A datetime is a goldmine of features: year, month, day, day-of-week, is_weekend, hour,
-quarter, is_holiday, time-since-event. Cyclical features (hour, month) are often encoded with
-**sin/cos** so "23:00 and 00:00" are close:
-`hour_sin = sin(2π·hour/24)`, `hour_cos = cos(2π·hour/24)`.
-
-### 10.5 Mixed / messy variables
-Columns mixing numbers and strings (`"C23"`, `"45"`) → split into components with regex/string
-ops (extract letter part and number part into separate features), then treat each properly.
+- **Binning (a.k.a. discretization)** — turn a continuous number into categories/buckets. Example:
+  turn exact `age` into groups: 0–12 "child", 13–19 "teen", 20–64 "adult", 65+ "senior". Why? To
+  capture patterns that aren't a straight line, to reduce the impact of outliers, or just to make
+  things interpretable. Methods: equal-width buckets, equal-count buckets ("quantile"), or buckets
+  found by clustering. Tool: `KBinsDiscretizer`.
+- **Binarization** — turn a number into a simple 0/1 based on a threshold. Example:
+  `number_of_purchases > 0` becomes `is_a_buyer` (1 or 0). Tool: `Binarizer`.
 
 ---
 
-## 11. Assembling it reproducibly: ColumnTransformer + Pipeline
+## 10. Encoding Categorical Variables (turning words into numbers)
 
-Different columns need different treatment (scale numerics, OHE categoricals). Doing this by
-hand invites leakage and bugs. scikit-learn's tools make it one reusable object.
+Models only understand numbers, but data is full of words ("red", "Mumbai", "Large"). **Encoding**
+converts categories to numbers. *How* you do it depends on whether the category has an order.
+
+### Ordinal Encoding — for ordered categories
+Map ordered categories to ordered numbers: `Small=0, Medium=1, Large=2`. Use this **only when the
+order is real and meaningful.** Tool: `OrdinalEncoder`.
+
+### Label Encoding — for the target (answer) column
+Assigns a number to each category. It's meant for your **`y` (the thing you predict)**, not for
+input features — because on inputs it accidentally invents a fake order the model might misread.
+Tool: `LabelEncoder`.
+
+### One-Hot Encoding — for unordered categories (the default)
+For categories with **no natural order** (color, city), you don't want to imply "red < blue." So
+instead, create a **separate yes/no (1/0) column for each category:**
+
+| color | → | is_red | is_green | is_blue |
+|-------|---|--------|----------|---------|
+| red   | → | 1      | 0        | 0       |
+| blue  | → | 0      | 0        | 1       |
+
+This is **one-hot encoding**, the default for nominal features. Tools: `OneHotEncoder` or
+`pd.get_dummies`.
+- **The "dummy variable trap":** those columns are redundant (if it's not red or green, it *must*
+  be blue). For linear models, drop one column (`drop='first'`) to avoid problems.
+- **High cardinality problem:** if a column has thousands of categories (like 10,000 zip codes),
+  one-hot encoding creates 10,000 columns — a disaster. Instead: group rare categories into
+  "Other", or use frequency/target encoding, or (in deep learning) embeddings.
+
+### Handling Dates and Times
+A single date is secretly a *goldmine* of features. From one date you can extract: year, month,
+day, day-of-week, is-it-a-weekend, hour, quarter, is-it-a-holiday, days-since-some-event, and more.
+For cyclical things (like hour of day, where 23:00 and 00:00 are actually "close"), a neat trick is
+sin/cos encoding so the model understands the wrap-around: `hour_sin = sin(2π·hour/24)`.
+
+### Messy Mixed Columns
+Sometimes a column mixes letters and numbers (like ticket codes `"C23"`, `"45"`). Split it into
+separate clean features (the letter part, the number part) using string operations, then treat each
+appropriately.
+
+---
+
+## 11. Putting It All Together — Pipelines (the professional way)
+
+Different columns need different treatment (scale the numbers, one-hot the categories, fill missing
+values). Doing this by hand is error-prone and invites leakage. scikit-learn gives you two tools to
+package everything into one tidy, reusable object:
+
+- **ColumnTransformer** — apply different steps to different columns.
+- **Pipeline** — chain steps in order (clean → transform → model) as a single unit.
 
 ```python
 from sklearn.compose import ColumnTransformer
@@ -265,97 +353,116 @@ from sklearn.impute import SimpleImputer
 from sklearn.preprocessing import StandardScaler, OneHotEncoder
 from sklearn.linear_model import LogisticRegression
 
-num_cols = ['age', 'income']
-cat_cols = ['city', 'gender']
+num_cols = ['age', 'income']       # number columns
+cat_cols = ['city', 'gender']      # category columns
 
+# For number columns: fill missing with median, then scale
 num_pipe = Pipeline([
     ('impute', SimpleImputer(strategy='median')),
     ('scale',  StandardScaler()),
 ])
+# For category columns: fill missing with most common, then one-hot encode
 cat_pipe = Pipeline([
     ('impute', SimpleImputer(strategy='most_frequent')),
     ('ohe',    OneHotEncoder(handle_unknown='ignore')),
 ])
 
-pre = ColumnTransformer([
+# Apply each mini-pipeline to the right columns
+preprocess = ColumnTransformer([
     ('num', num_pipe, num_cols),
     ('cat', cat_pipe, cat_cols),
 ])
 
-model = Pipeline([('pre', pre), ('clf', LogisticRegression())])
-model.fit(X_train, y_train)     # every transformer fits on TRAIN only — no leakage
-model.predict(X_test)           # test data flows through the same fitted steps
+# Chain preprocessing + the model into ONE object
+model = Pipeline([('prep', preprocess), ('clf', LogisticRegression())])
+model.fit(X_train, y_train)   # everything is "fit" on training data only — no leakage!
+model.predict(X_test)         # test data flows through the exact same steps
 ```
 
-**Why this is the correct pattern:**
-- **No leakage** — all `fit` happens inside `.fit(X_train)`; test data only ever sees
-  `transform`.
-- **Reproducible & deployable** — one object encapsulates all preprocessing + the model; save
-  with `joblib` and it does the exact same steps in production.
-- **Cross-validation-safe** — inside CV, preprocessing refits per fold automatically.
+**Why this is the right way:**
+1. **No leakage** — all the "learning" (means, scales, categories) happens inside `.fit()` on
+   training data only. Test data only ever gets *transformed*, never *learned from*.
+2. **Reproducible & shippable** — one object does *all* your preprocessing plus the model. Save it
+   and it'll do the exact same steps in production.
+3. **Works safely with cross-validation** (topic 07) — it automatically re-does preprocessing
+   correctly for each fold.
 
 ---
 
-## 12. Data leakage — the silent killer (read twice)
+## 12. Data Leakage — the silent killer (the thing that fools everyone)
 
-Leakage = information from outside the training set (or from the future/target) sneaking into
-training, giving fantastic validation scores that **collapse in production**.
+**Data leakage** = when information the model *shouldn't* have during training sneaks in, making
+your test results look amazing — and then the model face-plants in the real world. It's the #1 way
+beginners (and pros!) fool themselves. Watch for these:
 
-Common sources:
-1. **Fitting transformers on the full dataset** before splitting (scaler/imputer/PCA
-   learning stats from test rows). → Always split first; fit on train only. Pipelines enforce this.
-2. **Target leakage** — a feature that encodes the answer (e.g. "was_refunded" when predicting
-   "will_churn", or a column populated *after* the event you predict).
-3. **Temporal leakage** — using future information for a past prediction. Time-series needs
-   time-ordered splits, not random ones.
-4. **Duplicate rows across train/test** — the model "sees" test rows during training.
+1. **Fitting on the full dataset before splitting.** Computing a scaler/imputer/PCA using the whole
+   dataset (test rows included) before you split. *Fix:* always split first; fit on train only.
+   Pipelines enforce this for you.
+2. **Target leakage** — using a feature that secretly contains the answer. Example: predicting
+   "will this customer churn?" using a column `cancellation_date` — which only exists *after* they
+   already churned. The model looks perfect but is useless (it won't have that column for future
+   customers).
+3. **Time leakage** — using future information to predict the past. For time-based data, never
+   shuffle randomly; always train on the past and test on the future.
+4. **Duplicate rows** ending up in both train and test — the model "sees" the answers during
+   training.
 
-If a result looks too good to be true, suspect leakage first.
+> **Golden heuristic:** if your results look *too good to be true*, suspect leakage first.
 
 ---
 
-## 13. Best-practice checklist
+## 13. Your Clean-Data Checklist
 
-1. **Split first** (train/test) — before *any* fitting.
-2. Understand + classify every column (num/cat, nominal/ordinal).
-3. Handle missing values (reason about the mechanism; fit imputers on train).
-4. Handle outliers deliberately (detect → cap/remove/transform).
-5. Transform skewed features if using non-tree models.
-6. Encode categoricals appropriately (ordinal vs OHE).
-7. Scale features for distance/gradient models (fit scaler on train).
+1. **Split into train/test FIRST** — before you fit anything.
+2. Understand and label every column (number/category, ordered/unordered).
+3. Handle missing values (think about *why* they're missing; fit imputers on train only).
+4. Handle outliers deliberately (detect → cap / remove / transform).
+5. Fix skewed columns with transforms (if using non-tree models).
+6. Encode categories correctly (ordinal for ordered, one-hot for unordered).
+7. Scale features for distance/gradient models (fit scaler on train only).
 8. Wrap it all in a `ColumnTransformer` + `Pipeline`.
-9. Never let test data influence a `fit`. Ever.
+9. **Never let test data influence a `fit`. Ever.**
 
 ---
 
-## 14. Interview Questions & Exercises
+## 14. Key Takeaways
 
-**Conceptual:**
-1. MCAR vs MAR vs MNAR — give a concrete example of each and how handling differs.
-2. Why must you fit a `StandardScaler` on train only? Walk through exactly what leaks otherwise.
-3. When is mean imputation wrong and median right? When would you add a missing-indicator?
-4. Standardization vs Min-Max vs Robust scaling — pick one for: (a) data with outliers,
-   (b) neural-net input needing [0,1], (c) general default. Justify.
-5. Why don't tree-based models need feature scaling?
-6. What's the dummy-variable trap, and which models care about it?
-7. Box-Cox vs Yeo-Johnson — when can't you use Box-Cox?
-8. Give three distinct examples of data leakage and how a Pipeline prevents the first.
-
-**Applied / exercise:**
-- Take the Titanic dataset. Build a full `ColumnTransformer` + `Pipeline`: median-impute +
-  scale numerics, most-frequent-impute + OHE categoricals, then `LogisticRegression`. Report
-  CV accuracy. Then *deliberately* fit the scaler on the whole dataset before splitting and
-  observe the (falsely) higher score — that's leakage you can see.
-- Take a right-skewed column (e.g. `Fare`), plot its histogram, apply `log1p` and a
-  `PowerTransformer`, and compare Q-Q plots.
-
-**Gotcha checks:**
-- "I filled missing values then split." → leakage.
-- "One-hot on 8,000 unique IDs." → dimensionality blowup; group/encode differently.
-- "Accuracy jumped to 100% after I added a feature." → probably target leakage; inspect that feature.
+- Preprocessing turns messy real data into something a model can learn from — and it's the
+  majority of the work.
+- **Missing values:** think about *why* they're missing (MCAR/MAR/MNAR), then delete or fill
+  (median is a safe default; sometimes "missing" is its own useful category).
+- **Outliers:** detect (z-score/IQR), then cap, remove, or transform — but investigate first.
+- **Scaling** (standardization is the default) matters for distance/gradient models, not trees.
+- **Encoding:** ordinal for ordered categories, **one-hot for unordered** (watch high cardinality).
+- **Transformations** fix skewed data for models that like bell-shaped inputs.
+- **Pipelines** package everything cleanly and — crucially — **prevent data leakage**, the #1 way
+  to accidentally fool yourself.
 
 ---
 
-### Where this leads next
-→ **03 · Regression Techniques** — your first real models, and the math engine (gradient
-descent, OLS, regularization) that a huge fraction of ML is built on.
+## 15. Check Your Understanding
+
+1. In your own words, why is "garbage in, garbage out" especially true in ML?
+2. Explain MCAR, MAR, and MNAR with a simple example of each. Why does the choice change how you
+   handle the blanks?
+3. Your income column is very right-skewed with a few billionaires. Should you fill missing values
+   with the mean or the median? Why?
+4. A column has `age` (25–60) and another has `salary` (₹30k–₹80k). You're using k-NN. What problem
+   arises, and how do you fix it?
+5. Why don't decision trees need feature scaling?
+6. What is one-hot encoding, and why not just number the categories 1, 2, 3?
+7. Explain data leakage to a friend using the scaler example. Why does a Pipeline prevent it?
+8. Your model got 100% accuracy after you added a new feature. Should you celebrate or be
+   suspicious? Why?
+
+**Try it hands-on:**
+- Take the Titanic dataset. Build a full `ColumnTransformer` + `Pipeline` (median-impute + scale
+  numbers; most-frequent-impute + one-hot categories) feeding a `LogisticRegression`. Then
+  *deliberately* fit a scaler on the whole dataset before splitting and watch the score become
+  falsely higher — now you've *seen* leakage happen.
+
+---
+
+### What's next
+→ **03 · Regression Techniques** — your first real models, and the "cost function → gradient
+descent → regularization" engine that powers a huge chunk of ML (and all of deep learning).
