@@ -9,6 +9,7 @@ const PRIMARY = [
   { path: '/machinelearning', label: 'ML' },
   { path: '/deeplearning', label: 'DL' },
   { path: '/genai', label: 'GenAI' },
+  { path: '/mlops', label: 'MLOps' },
   { path: '/dashboard', label: 'Dashboard' },
 ];
 

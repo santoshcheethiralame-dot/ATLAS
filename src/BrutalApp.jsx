@@ -4,6 +4,7 @@ import DeepLearning from './components/DeepLearningRoadmap';
 import PrerequisiteRoadmap from './components/PrerequisiteRoadmap';
 import GenerativeAIRoadmap from './components/GenerativeAIRoadmap';
 import ResearchPaper from './components/ResearchPaper';
+import MLOpsRoadmap from './components/MLOpsRoadmap';
 import Error404 from './components/Error404';
 import HomePage from './components/HomePage';
 import Books from './components/Books';
@@ -43,6 +44,7 @@ const BrutalApp = () => (
       <Route path="/prerequisites" element={<PrerequisiteRoadmap />} />
       <Route path="/researchpapers" element={<ResearchPaper />} />
       <Route path="/genai" element={<GenerativeAIRoadmap />} />
+      <Route path="/mlops" element={<MLOpsRoadmap />} />
       <Route path="/books" element={<Books />} />
       <Route path="/journey" element={<Journey />} />
       <Route path="/questionbank" element={<QuestionBank />} />
